@@ -1,0 +1,80 @@
+<div class="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+  <div class="flex-1 relative">
+
+    @if (cities$ | async; as cities) {
+
+          <header class="container mx-auto px-4 pt-4 pb-2">
+            <h1 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+              Cities in {{ countrySlug.toLocaleUpperCase() }}
+            </h1>
+            <h2 class="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Choose a city to see top attractions, must-see sights, and local highlights.
+            </h2>
+          </header>
+
+    <div class="container mx-auto px-4 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-6">
+
+        <!-- MAIN -->
+        <div class="flex-1 min-w-0">
+
+          <!-- DESKTOP -->
+          <div class="hidden lg:block">
+            <div class="flex flex-wrap -mx-2">
+              @for (city of cities; let i = $index; track (city.name + '-' + i)) {
+              <div class="px-2 basis-[50%] max-w-[50%]
+                              md:basis-[25%] md:max-w-[25%]
+                              xl:basis-[20%] xl:max-w-[20%]
+                              2xl:basis-[16.6667%] 2xl:max-w-[16.6667%]">
+                <div class="m-2">
+                  <app-card [routerLink]="['/attractions', cityRouteSlug(city)]" [title]="city.name"
+                    [imageAlt]="seoAltCity(city.name, city.country?.name)"
+                    [linkTitle]="seoTitleCity(city.name, city.country?.name)"
+                    [subtitle]="citySubtitle(city)" [imageSrc]="city.foto || '/assets/default-cover.jpg'" badge="City"
+                    tone="orange" variant="default">
+                  </app-card>
+                </div>
+              </div>
+              }
+            </div>
+          </div>
+
+          <!-- MOBILE/TABLET-->
+          <div class="lg:hidden grid grid-cols-2 gap-4">
+            @for (city of cities; let i = $index; track (city.name + '-' + i)) {
+
+            <app-card [routerLink]="['/attractions', cityRouteSlug(city)]" [title]="city.name"
+              [subtitle]="citySubtitle(city)" [imageSrc]="city.foto || '/assets/default-cover.jpg'" badge="City"
+              tone="orange" variant="default">
+            </app-card>
+
+            @if (((i + 1) % 10) === 0) {
+            <app-ad-banner variant="inline" class="block col-span-2"></app-ad-banner>
+            }
+            }
+          </div>
+
+        </div>
+
+        <!-- RIGHT STICKY AD (10–15%) desktop only -->
+      <aside class="hidden lg:block self-start">
+        <div class="w-full min-w-[240px] max-w-[340px] ml-auto space-y-4">
+          <app-ad-banner variant="sidebar"></app-ad-banner>
+          <app-ad-banner variant="sidebar"></app-ad-banner>
+        </div>
+      </aside>
+
+      </div>
+    </div>
+    }
+
+    @if (loading) {
+    <div class="absolute inset-0 flex justify-center items-center bg-transparent">
+      <ngx-spinner bdColor="transparent" size="medium" color="transparent"
+        template="<img src='/assets/logo_transparent.gif' />">
+      </ngx-spinner>
+    </div>
+    }
+
+  </div>
+</div>

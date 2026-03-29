@@ -1,0 +1,43 @@
+<header class="w-full relative z-40">
+  <div class="mx-auto max-w-7xl px-4 py-4">
+
+    <!-- ✅ MOBILE: 3 reda (logo, search, button)
+         ✅ DESKTOP: grid 12 kolona -->
+    <div class="flex flex-col items-center gap-3
+                md:grid md:grid-cols-12 md:gap-3 md:items-center">
+
+      <!-- 1) LOGO (mobile: centar, mali) -->
+      <div class="w-full flex justify-center md:justify-start md:col-span-3">
+        <a [routerLink]="['/']"
+          class="inline-flex items-center"
+          aria-label="Go to homepage">
+          <img src="/assets/traveller-guide-logo.svg" class="h-14 w-auto sm:h-14 md:h-16 lg:h-20 xl:h-24"
+            alt="Traveller Guide" />
+        </a>
+      </div>
+
+      <!-- 2) SEARCH (mobile full-width, desktop sredina)
+           ✅ z-50 da dropdown bude iznad dugmeta -->
+      <div class="w-full min-w-0 md:col-span-6 relative z-50 max-w-[560px] md:max-w-none">
+        <app-header-search (itemSelected)="onItemSelected($event)"></app-header-search>
+      </div>
+
+      <!-- 3) BUTTON (mobile ispod search, duguljast, centar; desktop desno) -->
+      <div class="w-full items-center md:col-span-3 flex">
+      <a class="inline-flex items-center justify-center
+              w-1/2 md:w-auto
+              h-11 px-6
+              rounded-2xl
+              text-sm font-semibold
+              text-white bg-teal-600 hover:bg-teal-700
+              shadow-sm hover:shadow transition
+              focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-300
+              mx-auto md:mx-0" role="button" aria-pressed="true" [routerLink]="['/countries']"
+        routerLinkActive="router-link-active">
+        Search by countries
+      </a>
+      </div>
+
+    </div>
+  </div>
+</header>

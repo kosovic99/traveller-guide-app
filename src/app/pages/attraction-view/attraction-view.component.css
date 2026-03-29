@@ -1,0 +1,39 @@
+/* Glavna kartica za atrakciju */
+.attraction-card {
+  border-radius: 1.75rem;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+  padding: 1.5rem;
+  position: relative;
+}
+
+/* CLEARFIX – da kartica obuhvati i floatovanu sliku */
+.attraction-card::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* Slika: elastična, ~3:2, malo veća */
+.attraction-image {
+  float: left;
+  width: 100%;
+  max-width: 24rem;
+  /* ~10% veće nego prije */
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 1.25rem;
+  margin-right: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Na mobilnom slika iznad teksta, bez float-a */
+@media (max-width: 768px) {
+  .attraction-image {
+    float: none;
+    display: block;
+    max-width: 100%;
+    margin-right: 0;
+    margin-bottom: 1rem;
+  }
+}

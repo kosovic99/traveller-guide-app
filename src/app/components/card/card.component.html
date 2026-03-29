@@ -1,0 +1,189 @@
+<!-- CLICKABLE wrapper (crawlable link) -->
+<a *ngIf="routerLink; else cardNoLink" [routerLink]="routerLink" [queryParams]="queryParams" class="group block"
+  [attr.title]="resolvedLinkTitle" [attr.aria-label]="resolvedAriaLabel">
+  <ng-container [ngTemplateOutlet]="cardBody"></ng-container>
+</a>
+
+<ng-template #cardNoLink>
+  <div class="group" [attr.title]="resolvedLinkTitle" [attr.aria-label]="resolvedAriaLabel">
+    <ng-container [ngTemplateOutlet]="cardBody"></ng-container>
+  </div>
+</ng-template>
+
+<ng-template #cardBody>
+
+  @if (variant === 'miniSquare') {
+
+  <div class="relative w-full overflow-hidden rounded-2xl bg-white
+             ring-1 ring-slate-900/5 shadow-[0_1px_2px_rgba(15,23,42,0.06)]
+             transition hover:shadow-[0_10px_25px_rgba(15,23,42,0.10)] hover:-translate-y-[1px]
+             flex flex-col" style="aspect-ratio: 1 / 1;">
+    <!-- TOP (image) -->
+    <div class="relative flex-[7_1_0%] min-h-0">
+      <div class="absolute inset-0">
+        @if (imageSrc && imgOk) {
+        <img [src]="imageSrc" [attr.alt]="resolvedAlt" [attr.title]="resolvedImgTitle"
+          class="h-full w-full object-cover" loading="lazy" decoding="async" (error)="onImgError()" />
+        } @else {
+        <img src="/assets/default-cover.jpg" [attr.alt]="resolvedAlt" [attr.title]="resolvedImgTitle"
+          class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        }
+
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-black/0 to-transparent"></div>
+      </div>
+
+      @if (badge) {
+      <div class="absolute left-1.5 top-1.5">
+        <span
+          class="hidden sm:inline-flex text-[9px] px-2 py-0.5 rounded-full border backdrop-blur bg-white/80 text-slate-900">
+          {{ badge }}
+        </span>
+      </div>
+      }
+    </div>
+
+    <!-- BOTTOM (text) -->
+    <div class="flex-[3_1_0%] min-h-0 px-2.5 py-2 grid place-items-center">
+      <div class="w-full text-center min-w-0">
+        @if (resolvedKicker()) {
+        <div class="text-[9px] text-slate-500 truncate">
+          {{ resolvedKicker() }}
+        </div>
+        }
+
+        <div class="mt-0.5 text-[12px] font-semibold text-slate-900 leading-tight truncate">
+          {{ title }}
+        </div>
+
+        <div class="mt-0.5 flex items-center justify-center gap-1.5 text-[10px] text-slate-500 min-w-0">
+          @if (flag) {
+          <img [src]="flag" alt="" class="h-3 w-3 rounded-full ring-1 ring-slate-900/10 shrink-0" loading="lazy"
+            decoding="async" />
+          }
+          @if (subtitle) {
+          <span class="truncate">{{ subtitle }}</span>
+          }
+          @if (metaRight) {
+          <span class="shrink-0">• {{ metaRight }}</span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  } @else if (variant === 'mini') {
+
+  <!-- MINI ... (tvoj stari kod ostaje) -->
+  <div class="relative w-full text-left
+             rounded-2xl bg-white ring-1 ring-slate-900/5
+             shadow-[0_1px_2px_rgba(15,23,42,0.06)]
+             px-3 py-2.5 transition
+             hover:shadow-[0_10px_25px_rgba(15,23,42,0.10)]
+             hover:-translate-y-[1px]">
+    <div class="absolute left-2 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b" [ngClass]="toneBar()"></div>
+
+    <div class="relative flex items-center gap-3 pl-3">
+      <div class="h-11 w-11 rounded-xl overflow-hidden bg-slate-50 ring-1 ring-slate-900/10 shrink-0">
+        @if (imageSrc && imgOk) {
+        <img [src]="imageSrc" [attr.alt]="resolvedAlt" [attr.title]="resolvedImgTitle"
+          class="h-full w-full object-cover" loading="lazy" decoding="async" (error)="onImgError()" />
+        } @else {
+        <div class="h-full w-full grid place-items-center bg-white">
+          <span class="text-lg opacity-80">{{ (icon && !isIconUrl(icon)) ? icon : '🧭' }}</span>
+        </div>
+        }
+      </div>
+
+      <div class="min-w-0 flex-1">
+        @if (tags?.length) {
+        <div class="mb-1 flex flex-wrap gap-1">
+          @for (t of tags; track t.label) {
+          <span class="text-[10px] px-2 py-0.5 rounded-full border" [ngClass]="pillClass(tagTone(t.tone))">
+            {{ t.label }}
+          </span>
+          }
+        </div>
+        } @else if (resolvedKicker()) {
+        <div class="mb-1 text-[10px] text-slate-500 truncate">
+          {{ resolvedKicker() }}
+        </div>
+        }
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="text-sm font-semibold text-slate-900 truncate">
+            {{ title }}
+          </div>
+
+          @if (badge) {
+          <div class="absolute left-1.5 top-1.5">
+            <span
+              class="hidden sm:inline-flex text-[9px] px-2 py-0.5 rounded-full border backdrop-blur bg-white/80 text-slate-900">
+              {{ badge }}
+            </span>
+          </div>
+          }
+        </div>
+
+        @if (subtitle) {
+        <div class="mt-0.5 text-[11px] text-slate-500 truncate">
+          {{ subtitle }}
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  } @else {
+
+  <!-- DEFAULT ... (tvoj stari kod ostaje) -->
+  <div class="group relative overflow-hidden aspect-square rounded-2xl bg-white
+             ring-1 ring-slate-900/5 shadow-sm transition
+             hover:shadow-[0_10px_25px_rgba(15,23,42,0.10)] hover:-translate-y-[1px]">
+    <div class="absolute inset-0">
+      @if (imageSrc && imgOk) {
+      <img [src]="imageSrc" [attr.alt]="resolvedAlt" [attr.title]="resolvedImgTitle" class="h-full w-full object-cover"
+        loading="lazy" decoding="async" (error)="onImgError()" />
+      } @else {
+      <img src="/assets/default-cover.jpg" [attr.alt]="resolvedAlt" [attr.title]="resolvedImgTitle"
+        class="h-full w-full object-cover" loading="lazy" decoding="async" />
+      }
+      <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"></div>
+    </div>
+
+    <div class="absolute left-3 top-3 flex items-center gap-2">
+      @if (badge) {
+      <span class="text-[10px] px-2 py-0.5 rounded-full border backdrop-blur" [ngClass]="pillClass(tone)">
+        {{ badge }}
+      </span>
+      }
+      @if (icon) {
+      <span class="text-[10px] px-2 py-0.5 rounded-full border bg-white/70 text-slate-900 backdrop-blur">
+        @if (isIconUrl(icon)) {
+        <img [src]="icon" alt="" class="h-4 w-4 inline-block" loading="lazy" decoding="async" />
+        } @else {
+        {{ icon }}
+        }
+      </span>
+      }
+    </div>
+
+    <div class="absolute inset-x-0 bottom-0 p-3">
+      @if (resolvedKicker()) {
+      <div class="text-[10px] text-white/80 truncate mb-1">
+        {{ resolvedKicker() }}
+      </div>
+      }
+      <div class="text-base font-semibold text-white leading-tight line-clamp-2">
+        {{ title }}
+      </div>
+      @if (subtitle) {
+      <div class="mt-0.5 text-[12px] text-white/80 truncate">
+        {{ subtitle }}
+      </div>
+      }
+    </div>
+  </div>
+
+  }
+
+</ng-template>

@@ -1,0 +1,171 @@
+@if (showBanner()) {
+  <div
+    class="fixed inset-x-0 bottom-0 z-[100] border-t border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80"
+    role="dialog"
+    aria-live="polite"
+    aria-label="Cookie consent"
+  >
+    <div class="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold text-gray-900">We use cookies</p>
+          <p class="mt-1 text-sm leading-6 text-gray-600">
+            We use cookies to keep the site running and, if you allow, to show ads and measure their performance.
+            You can accept all, reject non-essential, or manage preferences.
+            <a
+              href="/privacy"
+              class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900"
+            >
+              Privacy &amp; Cookies
+            </a>.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2 sm:min-w-[360px] sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            (click)="rejectNonEssential()"
+            class="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 active:scale-[0.99] transition"
+          >
+            Reject non-essential
+          </button>
+
+          <button
+            type="button"
+            (click)="openSettings()"
+            class="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 active:scale-[0.99] transition"
+          >
+            Cookie settings
+          </button>
+
+          <button
+            type="button"
+            (click)="acceptAll()"
+            class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 active:scale-[0.99] transition"
+          >
+            Accept all
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (isOpen()) {
+  <div class="fixed inset-0 z-[110]">
+    <div class="absolute inset-0 bg-black/40" (click)="closeSettings()"></div>
+
+    <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center">
+      <div class="w-full rounded-t-2xl bg-white p-5 shadow-xl sm:max-w-xl sm:rounded-2xl sm:p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-base font-semibold text-gray-900">Cookie settings</h2>
+            <p class="mt-1 text-sm text-gray-600">
+              Enable non-essential cookies only if you want ads/measurement.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="rounded-full p-2 text-gray-500 hover:bg-gray-100 transition"
+            aria-label="Close"
+            (click)="closeSettings()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          <!-- Necessary -->
+          <div class="rounded-xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">Strictly necessary</p>
+                <p class="mt-1 text-sm text-gray-600">Required for core functionality.</p>
+              </div>
+              <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
+                Always on
+              </span>
+            </div>
+          </div>
+
+          <!-- Analytics -->
+          <div class="rounded-xl border border-gray-200 p-4">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">Analytics</p>
+                <p class="mt-1 text-sm text-gray-600">Helps us measure traffic and improve the site.</p>
+              </div>
+              <label class="inline-flex items-center gap-2">
+                <input
+                  #analyticsCb
+                  type="checkbox"
+                  class="h-4 w-4 rounded border-gray-300"
+                  [checked]="analytics()"
+                  (change)="analytics.set(analyticsCb.checked)"
+                />
+                <span class="text-sm text-gray-700">Allow</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Marketing -->
+          <div class="rounded-xl border border-gray-200 p-4">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">Marketing (Ads)</p>
+                <p class="mt-1 text-sm text-gray-600">Used to display ads and measure ad performance.</p>
+              </div>
+              <label class="inline-flex items-center gap-2">
+                <input
+                  #marketingCb
+                  type="checkbox"
+                  class="h-4 w-4 rounded border-gray-300"
+                  [checked]="marketing()"
+                  (change)="marketing.set(marketingCb.checked)"
+                />
+                <span class="text-sm text-gray-700">Allow</span>
+              </label>
+            </div>
+          </div>
+
+          <p class="text-xs text-gray-500">
+            Read more in our
+            <a
+              href="/privacy"
+              class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900"
+            >
+              Privacy &amp; Cookies
+            </a>.
+          </p>
+        </div>
+
+        <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            (click)="rejectNonEssential()"
+            class="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 transition"
+          >
+            Reject non-essential
+          </button>
+
+          <button
+            type="button"
+            (click)="acceptAll()"
+            class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition"
+          >
+            Accept all
+          </button>
+
+          <button
+            type="button"
+            (click)="savePrefs()"
+            class="rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black transition"
+          >
+            Save preferences
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

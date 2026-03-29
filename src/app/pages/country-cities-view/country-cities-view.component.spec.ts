@@ -1,0 +1,22 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CountryCitiesViewComponent } from './country-cities-view.component';
+
+describe('CountryCitiesViewComponent', () => {
+  let component: CountryCitiesViewComponent;
+  let fixture: ComponentFixture<CountryCitiesViewComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ CountryCitiesViewComponent ]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(CountryCitiesViewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

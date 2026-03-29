@@ -1,0 +1,33 @@
+.attraction-card {
+  border-radius: 1.75rem;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+/* block da float radi normalno */
+.attraction-body {
+  display: block;
+}
+
+/* 3:2 slika, ~10% veća nego prije, tekst ide ispod kad se završi float */
+.attraction-image {
+  float: left;
+  width: 100%;
+  max-width: 22rem;
+  /* veće od starih ~20rem */
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 1.25rem;
+  margin-right: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+/* na mobilnom slika iznad teksta, bez floata */
+@media (max-width: 768px) {
+  .attraction-image {
+    float: none;
+    display: block;
+    max-width: 100%;
+    margin-right: 0;
+    margin-bottom: 1rem;
+  }
+}

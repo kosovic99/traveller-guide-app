@@ -1,0 +1,133 @@
+<div class="min-h-screen flex flex-col">
+  <div class="flex-1">
+    @if (city$ | async; as city) {
+    @if (city && selectedAttraction) {
+
+    <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-6">
+
+        <!--  MAIN CONTENT -->
+        <section class="flex-1 min-w-0 max-w-6xl lg:order-1">
+
+          <!--  Breadcrumb -->
+          <nav aria-label="Breadcrumb" class="mb-4">
+            <ol class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <li><a routerLink="/">Home</a></li>
+
+              @if (city.country?.slug) {
+              <li>/</li>
+              <li>
+                <a [routerLink]="['/cities', city.country!.slug]">
+                  {{ city.country!.name }}
+                </a>
+              </li>
+              }
+
+              <li>/</li>
+              <li>
+                <a [routerLink]="['/attractions', citySlug]" class="hover:underline">
+                  {{ city.name }}
+                </a>
+              </li>
+              <li>/</li>
+              <li class="text-slate-700 font-medium">
+                {{ selectedAttraction.name }}
+              </li>
+            </ol>
+          </nav>
+
+          <div class="mt-4 rounded-3xl px-4 py-6 sm:px-6 sm:py-8">
+
+            <!--  DETAIL HERO -->
+            <div class="rounded-3xl px-4 py-6 sm:px-6 sm:py-8 bg-white ring-1 ring-slate-900/5">
+              <div class="flex flex-col sm:flex-row gap-6 items-start">
+                <div class="w-full sm:w-[38%] lg:w-[35%]">
+                  <div class="relative w-full aspect-[3/2] overflow-hidden rounded-2xl shadow-sm">
+                    <img [src]="getImageSrc(selectedAttraction.foto)"
+                      [alt]="selectedAttraction.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                      class="w-full h-full object-cover" (error)="onPlaceError($event)" />
+                  </div>
+                </div>
+
+                <div class="w-full sm:flex-1">
+                  <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">
+                    {{ selectedAttraction.name }}
+                  </h1>
+
+                  <p class="mt-2 text-sm sm:text-base text-gray-600">
+                    In {{ city.name }}@if (city.country?.name) {, {{ city.country?.name }} }.
+                  </p>
+
+                  <div class="mt-3 text-sm sm:text-base text-gray-700 leading-relaxed"
+                    [innerHTML]="selectedAttraction.description">
+                  </div>
+
+                  <div class="mt-4">
+                    <a [routerLink]="['/attractions', citySlug]" class="text-sm text-emerald-700 hover:underline">
+                      ← Back to {{ city.name }} city guide
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!--  MOBILE ONLY ad -->
+            <div class="mt-4 lg:hidden">
+              <app-ad-banner variant="inline" class="block"></app-ad-banner>
+            </div>
+
+            <!--  RELATED -->
+            <section class="mt-6 rounded-2xl bg-white ring-1 ring-slate-900/5 p-4">
+              <h2 class="text-lg sm:text-xl font-semibold text-slate-900">
+                More places to visit in {{ city.name }}
+              </h2>
+              <p class="mt-2 text-sm sm:text-base text-slate-700 leading-relaxed">
+                Discover more attractions and things to do in {{ city.name }}.
+              </p>
+
+              @if (relatedAttractions.length > 0) {
+              <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @for (place of relatedAttractions; track trackSlug($index, place)) {
+                <a [routerLink]="['/attractions', citySlug, place.slug]"
+                  class="block rounded-2xl bg-slate-50 hover:bg-slate-100 ring-1 ring-slate-900/5 p-4 transition">
+                  <div class="relative w-full aspect-[3/2] overflow-hidden rounded-xl shadow-sm">
+                    <img [src]="getImageSrc(place.foto)"
+                      [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                      class="w-full h-full object-cover" (error)="onRelatedImageError($event)" />
+                  </div>
+
+                  <h3 class="mt-3 text-sm font-semibold text-slate-900">
+                    {{ place.name }}
+                  </h3>
+
+                  <p class="mt-2 text-sm text-slate-600 line-clamp-4">
+                    {{ stripHtml(place.description) }}
+                  </p>
+                </a>
+                }
+              </div>
+              }
+            </section>
+
+          </div>
+        </section>
+
+        <!-- LEFT STICKY AD -->
+        <aside class="hidden lg:block lg:w-[20%] lg:min-w-[240px] lg:max-w-[340px] self-start sticky top-6 lg:order-0">
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+        </aside>
+
+        <!-- RIGHT STICKY AD -->
+        <aside class="hidden lg:block lg:w-[20%] lg:min-w-[240px] lg:max-w-[340px] self-start sticky top-6 lg:order-2">
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+        </aside>
+
+      </div>
+    </div>
+
+    }
+    }
+  </div>
+</div>

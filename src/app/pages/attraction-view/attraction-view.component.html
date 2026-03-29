@@ -1,0 +1,254 @@
+<div class="min-h-screen flex flex-col">
+  <div class="flex-1">
+    @if (city$ | async; as city) {
+    @if (city) {
+
+    <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-6">
+
+        <!--  MAIN CONTENT FIRST (DOM) -->
+        <section class="flex-1 min-w-0 max-w-6xl lg:order-1">
+
+          <!--  Breadcrumb -->
+          <nav aria-label="Breadcrumb" class="mb-4">
+            <ol class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <li><a routerLink="/">Home</a></li>
+
+              @if (city.country?.slug) {
+              <li>/</li>
+              <li>
+                <a [routerLink]="['/cities', city.country!.slug]">
+                  {{ city.country!.name }}
+                </a>
+              </li>
+              }
+
+              <li>/</li>
+              <li class="text-slate-700 font-medium">
+                {{ city.name }}
+              </li>
+            </ol>
+          </nav>
+
+          <div class="mt-4 rounded-3xl px-4 py-6 sm:px-6 sm:py-8">
+
+            <!--  CITY HERO -->
+            <div class="mt-4 rounded-3xl px-4 py-6 sm:px-6 sm:py-8 bg-emerald-50/80 border border-emerald-100">
+              <div class="flex flex-col sm:flex-row gap-6 items-start">
+                <div class="w-full sm:w-[38%] lg:w-[35%]">
+                  <div class="relative w-full aspect-[3/2] overflow-hidden rounded-2xl shadow-sm">
+                    <img [src]="getCoverImage(city.foto)"
+                      [alt]="'City view of ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                      class="w-full h-full object-cover" (error)="onCoverError($event)" />
+                  </div>
+                </div>
+
+                <div class="w-full sm:flex-1">
+                  <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">
+                    {{ city.name }}
+                  </h1>
+
+                  <p class="mt-3 text-sm sm:text-base text-gray-700 leading-relaxed">
+                    {{ city.description }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Toggle -->
+              <div class="mt-4 flex justify-end">
+                <button type="button" class="inline-flex items-center gap-2 rounded-full bg-white/90 backdrop-blur
+                         px-3 py-1.5 text-xs font-medium text-gray-700 shadow hover:bg-white transition"
+                  (click)="toggleViewMode()">
+                  <span class="hidden sm:inline">
+                    {{ isListMode ? 'Carousel view' : 'List view' }}
+                  </span>
+
+                  @if (isListMode) {
+                  <span class="grid grid-cols-3 gap-[2px]">
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-700"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-700"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-700"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-500"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-500"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-500"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-300"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-300"></span>
+                    <span class="w-1.5 h-1.5 rounded-[2px] bg-gray-300"></span>
+                  </span>
+                  } @else {
+                  <span class="flex flex-col gap-[2px]">
+                    <span class="w-4 h-[2px] rounded bg-gray-700"></span>
+                    <span class="w-4 h-[2px] rounded bg-gray-500"></span>
+                    <span class="w-4 h-[2px] rounded bg-gray-300"></span>
+                  </span>
+                  }
+                </button>
+              </div>
+            </div>
+
+            <!--  SEO helper -->
+            <section class="mt-6 rounded-2xl bg-white ring-1 ring-slate-900/5 p-4">
+              <h2 class="text-lg sm:text-xl font-semibold text-slate-900">
+                Top attractions & things to do in {{ city.name }}
+              </h2>
+              <p class="mt-2 text-sm sm:text-base text-slate-700 leading-relaxed">
+                If you’re searching for the best things to do in {{ city.name }}, this guide brings together the top
+                attractions and must-see places to visit in {{ city.name }}. The top picks below highlight the most
+                visited sights for first-time visitors, plus a few local favorites worth adding.
+              </p>
+
+              @if ((city.attractions?.length ?? 0) > 0) {
+              <div class="mt-3 flex flex-wrap gap-2">
+                @for (p of (city.attractions ?? []); let j = $index; track trackSlug($index, p)) {
+                <button type="button"
+                  class="text-xs rounded-full bg-slate-50 hover:bg-slate-100 ring-1 ring-slate-900/5 px-3 py-1 transition"
+                  (click)="onPick(p.slug)">
+                  {{ p.name }}
+                </button>
+                }
+              </div>
+              }
+            </section>
+
+            <!--  MOBILE ONLY ad -->
+            <div class="mt-4 lg:hidden">
+              <app-ad-banner variant="inline" class="block"></app-ad-banner>
+            </div>
+
+            <!-- SMALL CITY -->
+            @if (isSmallCity(city)) {
+            @if (isListMode) {
+            <div class="mt-6 space-y-8">
+              @for (place of (city.attractions ?? []); let i = $index; track trackSlug($index, place)) {
+              <section class="space-y-3">
+                <article class="attraction-card" [attr.data-attraction]="place.slug" [attr.id]="place.slug">
+                  <img [src]="getImageSrc(place.foto)" [style.opacity]="getImageOpacity(place.foto)"
+                    [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                    class="attraction-image" (error)="onPlaceError($event)" />
+
+                  <h2 class="text-xl font-semibold text-gray-900">
+                    {{ place.name }}
+                  </h2>
+
+                  <div class="mt-2 text-sm sm:text-base text-gray-700 leading-relaxed"
+                    [innerHTML]="stripLinksFromHtml(place.description)">
+                  </div>
+                </article>
+
+                @if (i === ((city.attractions?.length ?? 0) - 2)) {
+                <div class="lg:hidden">
+                  <app-ad-banner variant="inline" class="block"></app-ad-banner>
+                </div>
+                }
+
+                <div class="grid grid-cols-5 gap-3">
+                  @for (_ of fakeArray; track $index) {
+                  <div
+                    class="h-16 rounded-2xl bg-white shadow flex items-center justify-center text-[10px] uppercase tracking-wide text-green-700/70">
+                    Ads place
+                  </div>
+                  }
+                </div>
+              </section>
+              }
+            </div>
+            } @else {
+            <div class="mt-6 space-y-6">
+              <app-custom-swiper [places]="city.attractions ?? []" [getImageSrc]="imageSrcFn"></app-custom-swiper>
+
+              <div>
+                <h2 class="text-xs uppercase tracking-wide text-gray-500 mb-2">
+                  Ads · coming soon
+                </h2>
+                <div class="grid grid-cols-5 gap-3">
+                  @for (_ of fakeArray; track $index) {
+                  <div
+                    class="h-16 rounded-2xl bg-white shadow flex items-center justify-center text-[10px] uppercase tracking-wide text-green-700/70">
+                    Ads place
+                  </div>
+                  }
+                </div>
+              </div>
+            </div>
+            }
+            } @else {
+            @if (isListMode) {
+            <div class="mt-6 space-y-8">
+              @for (place of (city.attractions ?? []); let i = $index; track trackSlug($index, place)) {
+              <section class="space-y-3">
+                <article class="attraction-card" [attr.data-attraction]="place.slug" [attr.id]="place.slug">
+                  <img [src]="getImageSrc(place.foto)" [style.opacity]="getImageOpacity(place.foto)"
+                    [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                    class="attraction-image" (error)="onPlaceError($event)" />
+
+                  <h2 class="text-xl font-semibold text-gray-900">
+                    {{ place.name }}
+                  </h2>
+
+                  <div class="mt-2 text-sm sm:text-base text-gray-700 leading-relaxed"
+                    [innerHTML]="stripLinksFromHtml(place.description)">
+                  </div>
+                </article>
+
+                @if (i === ((city.attractions?.length ?? 0) - 5)) {
+                <div class="lg:hidden">
+                  <app-ad-banner variant="inline" class="block"></app-ad-banner>
+                </div>
+                }
+
+                <div class="grid grid-cols-5 gap-3">
+                  @for (_ of fakeArray; track $index) {
+                  <div
+                    class="h-16 rounded-2xl bg-white shadow flex items-center justify-center text-[10px] uppercase tracking-wide text-green-700/70">
+                    Ads place
+                  </div>
+                  }
+                </div>
+              </section>
+              }
+            </div>
+            } @else {
+            <div class="mt-6 space-y-6">
+              <app-custom-swiper [places]="city.attractions ?? []" [getImageSrc]="imageSrcFn"></app-custom-swiper>
+
+              <div>
+                <h2 class="text-xs uppercase tracking-wide text-gray-500 mb-2">
+                  Ads · coming soon
+                </h2>
+                <div class="grid grid-cols-5 sm:grid-cols-5 gap-3">
+                  @for (_ of fakeArray; track $index) {
+                  <div
+                    class="h-16 rounded-2xl bg-white shadow flex items-center justify-center text-[10px] uppercase tracking-wide text-green-700/70">
+                    Ads place
+                  </div>
+                  }
+                </div>
+              </div>
+            </div>
+            }
+            }
+
+          </div>
+
+          <app-prev-next class="mt-10 block"></app-prev-next>
+        </section>
+
+        <!--  LEFT STICKY AD -->
+        <aside class="hidden lg:block lg:w-[20%] lg:min-w-[240px] lg:max-w-[340px] self-start sticky top-6 lg:order-0">
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+        </aside>
+
+        <!--  RIGHT STICKY AD -->
+        <aside class="hidden lg:block lg:w-[20%] lg:min-w-[240px] lg:max-w-[340px] self-start sticky top-6 lg:order-2">
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+          <app-ad-banner variant="sidebar" class="p-2"></app-ad-banner>
+        </aside>
+
+      </div>
+    </div>
+
+    }
+    }
+  </div>
+</div>

@@ -1,0 +1,79 @@
+<div class="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+  <div class="flex-1">
+
+        <header class="container mx-auto px-2 pt-4 pb-2">
+      <h1 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+        Countries in Europe
+      </h1>
+      <h2 class="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        Pick a country to explore cities, top attractions, and things to do.
+      </h2>
+    </header>
+
+    @if (!loading) {
+
+    <!-- WRAPPER: content + right ad -->
+    <div class="container mx-auto p-2 p-2">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-6">
+
+        <!-- MAIN -->
+        <div class="flex-1 min-w-0">
+
+          <!-- DESKTOP -->
+          <div class="hidden lg:grid gap-5
+                        grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            @for (country of countries; let i = $index; track country.name + '-' + i) {
+            <app-card [routerLink]="['/cities', countryRouteSlug(country)]" [title]="country.name"
+              [subtitle]="countrySubtitle(country)" [imageSrc]="country.foto || '/assets/default-cover.jpg'"
+              [imageAlt]="country.name" badge="Country" [icon]="country.flag || undefined" tone="emerald"
+              variant="default">
+            </app-card>
+            }
+          </div>
+
+          <!-- MOBILE/TABLET-->
+          <div class="lg:hidden grid gap-5 grid-cols-2">
+            @for (country of countries; let i = $index; track country.name + '-' + i) {
+
+            <app-card [routerLink]="['/cities', countryRouteSlug(country)]" [title]="country.name"
+              [subtitle]="countrySubtitle(country)" [imageSrc]="country.foto || '/assets/default-cover.jpg'"
+              [imageAlt]="country.name" badge="Country" [icon]="country.flag || undefined" tone="emerald"
+              variant="default">
+            </app-card>
+            @if (((i + 1) % 10) === 0) {
+            <app-ad-banner variant="inline" class="block col-span-2"></app-ad-banner>
+            }
+            }
+          </div>
+
+        </div>
+
+        <!-- RIGHT STICKY AD (10–15%) desktop only -->
+    <aside class="s900:col-span-3 self-stretch">
+      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+        <app-ad-banner variant="sidebar"></app-ad-banner>
+      </div>
+      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+        <app-ad-banner variant="sidebar"></app-ad-banner>
+      </div>
+      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+        <app-ad-banner variant="sidebar"></app-ad-banner>
+      </div>
+      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+        <app-ad-banner variant="sidebar"></app-ad-banner>
+      </div>
+    </aside>
+
+      </div>
+    </div>
+
+    } @else {
+    <div class="flex justify-center items-center min-h-[80vh]">
+      <ngx-spinner bdColor="transparent" size="medium" color="transparent"
+        template="<img src='/assets/logo_transparent.gif' />">
+      </ngx-spinner>
+    </div>
+    }
+
+  </div>
+</div>

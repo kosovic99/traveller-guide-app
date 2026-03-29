@@ -1,0 +1,80 @@
+<section class="w-full">
+  <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+    <div class="rounded-3xl bg-white ring-1 ring-slate-900/5
+             shadow-[0_1px_2px_rgba(15,23,42,0.06),0_14px_30px_rgba(15,23,42,0.08)]
+             p-4 sm:p-6">
+      <div class="text-center">
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">
+          {{ categoryName }}
+        </h1>
+        <p class="mt-1 text-xs sm:text-sm text-slate-500">
+          Showing {{ items.length }} of {{ total }} cities
+        </p>
+      </div>
+
+      <!--  DESKTOP: grid + sticky ad -->
+      <div class="mt-6 hidden md:flex md:gap-6 md:items-start">
+        <!-- MAIN -->
+        <div class="flex-1 min-w-0">
+          <div class="grid gap-3 sm:gap-4
+                   grid-cols-2
+                   sm:grid-cols-3
+                   md:grid-cols-4
+                   lg:grid-cols-5
+                   xl:grid-cols-6">
+            @for (it of items; track track($index, it)) {
+            <button type="button" class="w-full text-left" (click)="openCity(it)">
+              <app-card variant="miniSquare" [title]="it.title" [subtitle]="it.subtitle" [imageSrc]="it.imageSrc"
+                [badge]="'City'" tone="slate" [flag]="it.flag"
+                [metaRight]="it.attractionCount ? (it.attractionCount + ' attractions') : null">
+              </app-card>
+            </button>
+            }
+          </div>
+        </div>
+
+        <!--  STICKY SIDEBAR (20%) -->
+      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+        <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
+        <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
+        <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
+      </div>
+      </div>
+
+      <!--  MOBILE/TABLET: 2 kolone + inline ads -->
+      <div class="mt-6 md:hidden">
+        <div class="grid grid-cols-2 gap-3">
+          @for (it of items; let i = $index; track track($index, it)) {
+          <button type="button" class="w-full text-left" (click)="openCity(it)">
+            <app-card variant="miniSquare" [title]="it.title" [subtitle]="it.subtitle" [imageSrc]="it.imageSrc"
+              [badge]="'City'" tone="slate" [flag]="it.flag"
+              [metaRight]="it.attractionCount ? (it.attractionCount + ' attractions') : null">
+            </app-card>
+          </button>
+
+          @if (showInlineAdAfter(i)) {
+          <app-ad-banner variant="inline" class="block col-span-2"></app-ad-banner>
+          }
+          }
+        </div>
+      </div>
+
+      <!--  DNO: Green SHOW ALL -->
+      @if (canShowAll) {
+      <div class="mt-8 flex justify-center">
+        <button type="button" (click)="showAll()" [disabled]="loadingMore" class="inline-flex items-center justify-center
+                   rounded-full bg-emerald-600 px-6 py-2.5
+                   text-sm font-semibold text-white
+                   hover:bg-emerald-700 transition
+                   disabled:opacity-50 disabled:cursor-not-allowed">
+          {{ loadingMore ? 'Loading…' : ('Show all (' + total + ')') }}
+        </button>
+      </div>
+      } @else {
+      <div class="mt-8 text-center text-xs text-slate-500">
+        You’re viewing all cities in this category.
+      </div>
+      }
+    </div>
+  </div>
+</section>

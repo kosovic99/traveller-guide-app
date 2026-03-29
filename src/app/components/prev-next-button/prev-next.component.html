@@ -1,0 +1,75 @@
+@if (prevCity || nextCity) {
+  <div
+    class="mt-10 flex items-center justify-between gap-6"
+    >
+    <!-- PREVIOUS CITY -->
+    <button
+      type="button"
+    class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3
+           shadow-sm hover:shadow-md hover:-translate-y-0.5 transition
+           disabled:opacity-40 disabled:cursor-default"
+      (click)="onNavigate(prevCity)"
+      [disabled]="!prevCity"
+      >
+      <div
+        class="h-12 w-12 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center"
+        >
+        @if (prevCity) {
+          <img
+            [src]="getCityImage(prevCity)"
+            [alt]="prevCity.name || 'Previous city'"
+            class="h-full w-full object-cover"
+            />
+        } @else {
+          <span class="text-[10px] text-gray-400">Prev</span>
+        }
+      </div>
+      <div class="text-left">
+        <div class="text-[11px] uppercase tracking-wide text-gray-400">
+          Previous city
+        </div>
+        <div class="text-sm font-semibold text-gray-800">
+          {{ prevCity?.name || '—' }}
+        </div>
+      </div>
+    </button>
+    <!-- NEXT CITY -->
+    <button
+      type="button"
+    class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3
+           shadow-sm hover:shadow-md hover:-translate-y-0.5 transition
+           disabled:opacity-40 disabled:cursor-default"
+      (click)="onNavigate(nextCity)"
+      [disabled]="!nextCity"
+      >
+      <div class="text-right mr-1">
+        <div class="text-[11px] uppercase tracking-wide text-gray-400">
+          Next city
+        </div>
+        <div class="text-sm font-semibold text-gray-800">
+          {{ nextCity?.name || '—' }}
+        </div>
+        @if (nextCity?.name) {
+          <div
+            class="text-[10px] uppercase tracking-wide text-green-700/70"
+            >
+            Discover {{ nextCity?.name }}
+          </div>
+        }
+      </div>
+      <div
+        class="h-12 w-12 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center"
+        >
+        @if (nextCity) {
+          <img
+            [src]="getCityImage(nextCity)"
+            [alt]="nextCity.name || 'Next city'"
+            class="h-full w-full object-cover"
+            />
+        } @else {
+          <span class="text-[10px] text-gray-400">Next</span>
+        }
+      </div>
+    </button>
+  </div>
+}

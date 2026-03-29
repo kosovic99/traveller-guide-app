@@ -1,0 +1,55 @@
+<div class="relative z-[1] mx-auto w-full px-4 sm:px-6 lg:px-8">
+
+    <header class="py-3 sm:py-4">
+      <h1 class="text-sm sm:text-base font-semibold tracking-tight text-slate-900">
+        Traveller Guide
+      </h1>
+      <h2 class="mt-0.5 text-xs sm:text-sm text-slate-500">
+        Attractions & things to do in Europe — discover cities, highlights, and top picks.
+      </h2>
+    </header>
+  <div class="grid grid-cols-1 s900:grid-cols-12 gap-6 items-start s900:items-stretch">
+
+    <!-- LEFT DESKTOP COLUMN: uvijek postoji na >=900px -->
+    <aside class="hidden s900:block s900:col-span-3 self-stretch">
+      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+        @if (isDesktop900()) {
+        <app-ad-banner variant="sidebar"></app-ad-banner>
+        }
+      </div>
+    </aside>
+
+    <!-- MAP -->
+    <div class="s900:col-span-6">
+      <app-europe-map></app-europe-map>
+    </div>
+
+    <!-- RIGHT DESKTOP COLUMN: uvijek postoji na >=900px -->
+    <aside class="hidden s900:block s900:col-span-3 self-stretch">
+      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+        @if (isDesktop900()) {
+        <app-ad-banner variant="sidebar"></app-ad-banner>
+        }
+      </div>
+    </aside>
+
+  </div>
+
+  @if (!isDesktop900()) {
+  <!-- <900px: Banner 1 ispod mape, iznad kategorija -->
+  <div class="mt-6">
+    <app-ad-banner variant="inline"></app-ad-banner>
+  </div>
+  }
+</div>
+
+<app-explore-by-category [blocks]="exploreBlocks" [pageSize]="24" (categoryMore)="goToCategory($event)"
+  (itemSelected)="onExploreItem($event)">
+</app-explore-by-category>
+
+@if (!isDesktop900()) {
+<!-- <900px: Banner 2 skroz dole ispod kategorija -->
+<div class="mt-6 px-4 sm:px-6 lg:px-8">
+  <app-ad-banner variant="inline"></app-ad-banner>
+</div>
+}

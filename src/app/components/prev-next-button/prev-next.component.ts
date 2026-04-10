@@ -133,11 +133,36 @@ export class PrevNextComponent implements OnInit, OnDestroy {
     return city?.foto || '/assets/default-cover.jpg';
   }
 
-  onNavigate(city?: City): void {
-    const citySlug = (this.citySlugOf(city as any) ?? '').trim();
-    if (!citySlug) return;
+onNavigate(city?: City): void {
+  const citySlug = (this.citySlugOf(city as any) ?? '').trim();
+  if (!citySlug) return;
 
-    // ✅ kanonski: uvijek ide na /attractions/:citySlug
-    this.router.navigate(['/attractions', citySlug]);
+  this.router.navigateByUrl(this.buildAppUrl(`attractions/${citySlug}`));
   }
+
+
+private buildAppUrl(
+  path: string,
+  queryParams?: Record<string, string | number | boolean | null | undefined>
+): string {
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
+
+  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
+
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryParams ?? {})) {
+    if (value === undefined || value === null) continue;
+
+    const str = String(value).trim();
+    if (!str) continue;
+
+    params.set(key, str);
+  }
+
+  const qs = params.toString();
+  return qs ? `${finalPath}?${qs}` : finalPath;
+}
 }

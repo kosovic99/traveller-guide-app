@@ -91,24 +91,30 @@ export class HeaderSearchComponent {
     }
   }
 
-  select(item: SearchItem) {
-    this.open = false;
-    this.activeIndex = -1;
-    this.latestItems = [];
+select(item: SearchItem) {
+  this.open = false;
+  this.activeIndex = -1;
+  this.latestItems = [];
 
-    this.itemSelected.emit(item);
+  this.itemSelected.emit(item);
 
-    if (item.type === 'country' && item.countrySlug) {
-      this.router.navigate(['/cities', item.countrySlug]);
-    } else if (item.type === 'city' && item.citySlug) {
-      this.router.navigate(['/attractions', item.citySlug]);
-    } else if (item.type === 'attraction' && item.citySlug && item.attractionSlug) {
-      this.router.navigate(['/attractions', item.citySlug, item.attractionSlug]);
-    }
+  let targetUrl: string | null = null;
 
-    this.term = '';
-    this.term$.next('');
+  if (item.type === 'country' && item.countrySlug) {
+    targetUrl = this.buildAppUrl(`cities/${item.countrySlug}`);
+  } else if (item.type === 'city' && item.citySlug) {
+    targetUrl = this.buildAppUrl(`attractions/${item.citySlug}`);
+  } else if (item.type === 'attraction' && item.citySlug && item.attractionSlug) {
+    targetUrl = this.buildAppUrl(`attractions/${item.citySlug}/${item.attractionSlug}`);
   }
+
+  if (targetUrl) {
+    this.router.navigateByUrl(targetUrl);
+  }
+
+  this.term = '';
+  this.term$.next('');
+}
 
   typeLabel(t: SearchItem['type']) {
     return t === 'country' ? 'Country' : t === 'city' ? 'City' : 'Attraction';
@@ -124,4 +130,29 @@ export class HeaderSearchComponent {
     const img = e.target as HTMLImageElement | null;
     if (img) img.style.display = 'none';
   }
+
+private buildAppUrl(
+  path: string,
+  queryParams?: Record<string, string | number | boolean | null | undefined>
+): string {
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
+
+  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
+
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryParams ?? {})) {
+    if (value === undefined || value === null) continue;
+
+    const str = String(value).trim();
+    if (!str) continue;
+
+    params.set(key, str);
+  }
+
+  const qs = params.toString();
+  return qs ? `${finalPath}?${qs}` : finalPath;
+}
 }

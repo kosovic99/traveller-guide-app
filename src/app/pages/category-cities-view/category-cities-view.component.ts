@@ -1,6 +1,6 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { distinctUntilChanged, map, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
@@ -10,6 +10,9 @@ import { CardComponent } from '../../components/card/card.component';
 import { City } from '../../models/domains';
 import { AdBannerComponent } from '../../components/ad-banner/ad-banner.component';
 import { environment } from '../../../environment/environment';
+import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
+import { getSeoEntry } from '../../seo/seo-registry';
+import { applyBasicSeo } from '../../seo/seo-apply';
 
 type VmItem = {
   id: number;
@@ -25,7 +28,7 @@ type VmItem = {
 @Component({
   selector: 'app-category-cities-view',
   standalone: true,
-  imports: [CommonModule, CardComponent, AdBannerComponent],
+  imports: [CommonModule, CardComponent, AdBannerComponent, RouterLink],
   templateUrl: './category-cities-view.component.html',
 })
 export class CategoryCitiesViewComponent {
@@ -97,23 +100,19 @@ export class CategoryCitiesViewComponent {
     const name = (this.categoryName || this.categorySlug).trim();
     const total = this.total || 0;
 
-    const pageTitle = `Best cities for ${name} (${total})`;
-    this.title.setTitle(`${pageTitle} | Traveller Guide`);
+    const path = buildSeoPath(`/categories/${this.categorySlug}`);
+    const canonical = buildSeoUrl(path);
+    const entry = getSeoEntry(path);
 
-    const desc =
+    const fallbackTitle = `Best cities for ${name} (${total}) | Traveller Guide`;
+    const fallbackDescription =
       `Explore ${total} cities in the ${name} category. Discover top attractions and the best things to do with Traveller Guide.`;
-    this.meta.updateTag({ name: 'description', content: desc });
 
-    // OG (share)
-    this.meta.updateTag({ property: 'og:title', content: pageTitle });
-    this.meta.updateTag({ property: 'og:description', content: desc });
-    this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ property: 'og:image', content: environment.siteUrl + '/assets/logo.png' });
+    const pageTitle = entry?.title ?? fallbackTitle;
+    const desc = entry?.description ?? fallbackDescription;
 
-    // Canonical (without query)
-    const canonical = this.document.location.origin + this.router.url.split('?')[0];
+    applyBasicSeo(this.title, this.meta, pageTitle, desc, canonical, environment.siteUrl + '/assets/logo.png', 'website');
     this.setCanonicalUrl(canonical);
-    this.meta.updateTag({ property: 'og:url', content: canonical });
   }
 
   private setCanonicalUrl(url: string): void {
@@ -187,13 +186,41 @@ export class CategoryCitiesViewComponent {
     return n > 0 && n % everyItems === 4;
   }
 
-  openCity(it: VmItem): void {
-    if (it.countrySlug) {
-      this.router.navigate(['/attractions', it.slug]);
-      return;
-    }
-    this.router.navigate(['/attractions', it.slug]);
+  cityRoute(it: VmItem): string[] {
+    return ['/attractions', it.slug];
   }
+
+openCity(it: VmItem): void {
+  const citySlug = (it?.slug ?? '').trim();
+  if (!citySlug) return;
+
+  this.router.navigateByUrl(this.buildAppUrl(`attractions/${citySlug}`));
+  }
+
+private buildAppUrl(
+  path: string,
+  queryParams?: Record<string, string | number | boolean | null | undefined>
+): string {
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
+
+  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
+
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryParams ?? {})) {
+    if (value === undefined || value === null) continue;
+
+    const str = String(value).trim();
+    if (!str) continue;
+
+    params.set(key, str);
+  }
+
+  const qs = params.toString();
+  return qs ? `${finalPath}?${qs}` : finalPath;
+}
 
   track = (_: number, it: VmItem) => it.id;
 
@@ -216,5 +243,15 @@ export class CategoryCitiesViewComponent {
       attractionCount: anyC.attraction_count ?? null,
       imageSrc: anyC.foto ?? null,
     };
+  }
+
+  private buildSeoUrl(path: string): string {
+    const base = environment.siteUrl.replace(/\/+$/, '');
+    const cleanPath = (path || '')
+      .split('?')[0]
+      .split('#')[0]
+      .replace(/^\/+|\/+$/g, '');
+
+    return cleanPath ? `${base}/${cleanPath}/` : `${base}/`;
   }
 }

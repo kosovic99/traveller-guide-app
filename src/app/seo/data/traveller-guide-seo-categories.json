@@ -1,0 +1,67 @@
+{
+  "version": "4.0",
+  "baseUrl": "https://www.traveller-guide.com",
+  "count": 10,
+  "items": {
+    "/categories/adventure/": {
+      "slug": "adventure",
+      "name": "Adventure",
+      "title": "Adventure Destinations in Europe | Peaks, Trails, Viewpoints & Active Cities",
+      "description": "Find European destinations that work for mountain access, dramatic viewpoints, hiking-heavy itineraries and city breaks with real outdoor pull. Adventure travel, scenic routes, active trips."
+    },
+    "/categories/beach-islands/": {
+      "slug": "beach-islands",
+      "name": "Beach & Islands",
+      "title": "Beach & Island Destinations in Europe | Coastal Cities, Harbours & Easy Escapes",
+      "description": "Explore European beach and island destinations where walkable towns, sea views, harbours and laid-back sightseeing come together. Coastal travel, island breaks, seaside atmosphere."
+    },
+    "/categories/budget/": {
+      "slug": "budget",
+      "name": "Budget",
+      "title": "Budget Destinations in Europe | Affordable Cities with Atmosphere & Value",
+      "description": "Browse European cities that give you memorable sights, strong local character and rewarding itineraries without stretching the budget. Affordable travel, smart city breaks, value for money."
+    },
+    "/categories/city-breaks/": {
+      "slug": "city-breaks",
+      "name": "City Breaks",
+      "title": "City Break Destinations in Europe | Compact, Walkable & Worth a Weekend",
+      "description": "Discover European cities that suit a short break especially well, with manageable centres, standout landmarks and easy-to-build weekend itineraries. Urban travel, short trips, sightseeing."
+    },
+    "/categories/culture/": {
+      "slug": "culture",
+      "name": "Culture",
+      "title": "Cultural Destinations in Europe | Museums, Architecture, Heritage & City Life",
+      "description": "Find European destinations shaped by museum depth, historic streets, public squares, architecture and stories that reward slower travel. Culture trips, heritage cities, art and history."
+    },
+    "/categories/family/": {
+      "slug": "family",
+      "name": "Family",
+      "title": "Family Destinations in Europe | Easy Cities, Open Space & Mixed-Age Sights",
+      "description": "Explore family-friendly European cities with manageable distances, open space, relaxed pacing and attractions that work for different ages. Family travel, easy itineraries, city breaks."
+    },
+    "/categories/food-drink/": {
+      "slug": "food-drink",
+      "name": "Food & Drink",
+      "title": "Food & Drink Destinations in Europe | Markets, Cafés, Wine Bars & Local Flavour",
+      "description": "Browse European cities known for memorable eating, market culture, café time, regional dishes and neighbourhoods worth tasting your way through. Culinary travel, local favourites, city breaks."
+    },
+    "/categories/nature/": {
+      "slug": "nature",
+      "name": "Nature",
+      "title": "Nature Destinations in Europe | Scenic Cities, Lakes, Coastlines & Green Escapes",
+      "description": "Find destinations where urban travel connects naturally with lakes, coastlines, parks, hills or mountain scenery. Nature travel, outdoor city breaks, scenic escapes, fresh air."
+    },
+    "/categories/romance/": {
+      "slug": "romance",
+      "name": "Romance",
+      "title": "Romantic Destinations in Europe | Elegant Walks, Views & Slow City Breaks",
+      "description": "Discover European cities that suit slower walks, memorable lookouts, atmospheric streets and more intimate itineraries built for two. Romantic getaways, couples trips, city breaks."
+    },
+    "/categories/wellness/": {
+      "slug": "wellness",
+      "name": "Wellness",
+      "title": "Wellness Destinations in Europe | Spa Cities, Calm Settings & Restorative Breaks",
+      "description": "Explore European destinations that lean toward spa culture, slower pacing, calming surroundings and restorative urban escapes. Wellness travel, spa breaks, relaxation, mindful itineraries."
+    }
+  }
+}

@@ -25,6 +25,9 @@ import { City } from '../../models/domains';
 import { AdBannerComponent } from '../../components/ad-banner/ad-banner.component';
 import { JsonLdService } from '../../services/json-ld.service';
 import { environment } from '../../../environment/environment';
+import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
+import { getSeoEntry } from '../../seo/seo-registry';
+import { applyBasicSeo } from '../../seo/seo-apply';
 
 @Component({
   selector: 'app-attraction-view',
@@ -190,59 +193,55 @@ export class AttractionViewComponent implements OnInit {
     this.onImgError(e, '/assets/traveller-guide-logo.svg');
   }
 
-  private applySeo(city: City | null): void {
-    if (!city?.name) return;
+private applySeo(city: City | null): void {
+  if (!city?.name || !this.citySlug) return;
 
-    const cityName = city.name;
-    const countryName = city.country?.name?.trim() || '';
-    const countryPart = countryName ? `, ${countryName}` : '';
-    const count = city.attractions?.length ?? 0;
+  const path = buildSeoPath(`/attractions/${this.citySlug}`);
+  const canonical = buildSeoUrl(path);
+  const entry = getSeoEntry(path);
 
-    const origin = isPlatformBrowser(this.platformId)
-      ? this.document.location.origin
-      : environment.siteUrl;
+  const fallbackTitle = `Best things to do in ${city.name} (${city.attractions?.length ?? 0} top attractions) | Traveller Guide`;
+  const fallbackDescription =
+    `Discover the best things to do in ${city.name}: top attractions, must-see places to visit, and local highlights for an easy itinerary.`;
 
-    const pageTitle = `Best things to do in ${cityName}${countryPart} (${count} top attractions)`;
-    const desc =
-      `Discover the best things to do in ${cityName}${countryPart}: ${count} top attractions, must-see places to visit, and local highlights for an easy itinerary.`;
+  const pageTitle = entry?.title ?? fallbackTitle;
+  const desc = entry?.description ?? fallbackDescription;
 
-    const canonical = `${origin}/attractions/${this.citySlug}`;
+  const cover = city.foto ? this.getCoverImage(city.foto) : '';
 
-    this.title.setTitle(`${pageTitle} | Traveller Guide`);
-    this.meta.updateTag({ name: 'description', content: desc });
+  applyBasicSeo(this.title, this.meta, pageTitle, desc, canonical, cover, 'website');
+  this.setCanonicalUrl(canonical);
 
-    this.meta.updateTag({ property: 'og:title', content: pageTitle });
-    this.meta.updateTag({ property: 'og:description', content: desc });
-    this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ property: 'og:url', content: canonical });
+  this.jsonLd.setJsonLd('page', {
+    '@context': 'https://schema.org',
+    '@type': 'City',
+    name: city.name,
+    url: canonical,
+    description: desc,
+    containedInPlace: city.country?.name ? { '@type': 'Country', name: city.country.name } : undefined,
+  });
+}
 
-    const cover = city.foto ? this.getCoverImage(city.foto) : '';
-    if (cover) this.meta.updateTag({ property: 'og:image', content: cover });
+private setCanonicalUrl(url: string): void {
+  const head = this.document.head;
+  if (!head) return;
 
-    this.setCanonicalUrl(canonical);
-
-    this.jsonLd.setJsonLd('page', {
-      '@context': 'https://schema.org',
-      '@type': 'City',
-      name: cityName,
-      url: canonical,
-      description: city.description || undefined,
-      containedInPlace: countryName ? { '@type': 'Country', name: countryName } : undefined,
-    });
+  let link = head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (!link) {
+    link = this.document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    head.appendChild(link);
   }
+  link.setAttribute('href', url);
+}
 
-  private setCanonicalUrl(url: string): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+  private buildSeoUrl(path: string): string {
+  const base = environment.siteUrl.replace(/\/+$/, '');
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
 
-    const head = this.document.head;
-    if (!head) return;
-
-    let link = head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (!link) {
-      link = this.document.createElement('link');
-      link.setAttribute('rel', 'canonical');
-      head.appendChild(link);
-    }
-    link.setAttribute('href', url);
-  }
+  return cleanPath ? `${base}/${cleanPath}/` : `${base}/`;
+}
 }

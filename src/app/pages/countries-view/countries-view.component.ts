@@ -68,7 +68,7 @@ export class CountriesViewComponent implements OnInit {
     this.meta.updateTag({ property: 'og:image', content: environment.siteUrl + '/assets/logo.png' });
 
     // Canonical
-    const canonical = this.document.location.origin + '/countries';
+    const canonical = this.buildSeoUrl('/countries');
     this.setCanonicalUrl(canonical);
     this.meta.updateTag({ property: 'og:url', content: canonical });
   }
@@ -111,4 +111,14 @@ export class CountriesViewComponent implements OnInit {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
   }
+
+  private buildSeoUrl(path: string): string {
+  const base = environment.siteUrl.replace(/\/+$/, '');
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
+
+  return cleanPath ? `${base}/${cleanPath}/` : `${base}/`;
+}
 }

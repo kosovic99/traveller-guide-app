@@ -1,0 +1,259 @@
+{
+  "version": "4.0",
+  "baseUrl": "https://www.traveller-guide.com",
+  "count": 42,
+  "items": {
+    "/cities/united-kingdom/": {
+      "slug": "united-kingdom",
+      "name": "United Kingdom",
+      "title": "United Kingdom City Guide | Historic Cores, Museums & Great Short Trips",
+      "description": "Explore the best cities in the United Kingdom for cathedral skylines, industrial heritage, coastal character and museum-rich short breaks. Urban travel, landmarks, local atmosphere."
+    },
+    "/cities/turkey/": {
+      "slug": "turkey",
+      "name": "Turkey",
+      "title": "Turkey City Guide | Mosques, Bazaars, Coastlines & Historic Layers",
+      "description": "Compare the best cities in Turkey for Ottoman landmarks, lively bazaars, waterfront walks, food culture and heritage-heavy itineraries. Turkey travel, city breaks, architecture."
+    },
+    "/cities/switzerland/": {
+      "slug": "switzerland",
+      "name": "Switzerland",
+      "title": "Switzerland City Guide | Lake Views, Old Towns & Alpine-Linked Breaks",
+      "description": "Find the best cities in Switzerland for preserved old towns, lakefront scenery, museums and easy access to mountain landscapes. Swiss travel, culture, scenic city breaks."
+    },
+    "/cities/sweden/": {
+      "slug": "sweden",
+      "name": "Sweden",
+      "title": "Sweden City Guide | Design, Waterfronts & Nordic Urban Escapes",
+      "description": "Browse the best cities in Sweden for old-town streets, contemporary design, harbour scenery, museums and relaxed Nordic city breaks. Sweden travel, culture, local character."
+    },
+    "/cities/spain/": {
+      "slug": "spain",
+      "name": "Spain",
+      "title": "Spain City Guide | Historic Quarters, Food Culture & Landmark Cities",
+      "description": "Discover the best cities in Spain for grand plazas, cathedral skylines, market culture, museums and high-energy urban travel. Spain city breaks, heritage, architecture."
+    },
+    "/cities/slovenia/": {
+      "slug": "slovenia",
+      "name": "Slovenia",
+      "title": "Slovenia City Guide | Riverside Centres, Heritage & Easy Scenic Stops",
+      "description": "Explore the best cities in Slovenia for compact old towns, riverside atmosphere, castle views and easy itineraries with real character. Slovenia travel, city guide, heritage."
+    },
+    "/cities/slovakia/": {
+      "slug": "slovakia",
+      "name": "Slovakia",
+      "title": "Slovakia City Guide | Old Towns, Castles & Central European Charm",
+      "description": "Compare the best cities in Slovakia for walkable centres, castle backdrops, café stops and history-rich urban travel. Slovakia travel, city breaks, architecture."
+    },
+    "/cities/serbia/": {
+      "slug": "serbia",
+      "name": "Serbia",
+      "title": "Serbia City Guide | Fortress Views, Café Life & Balkan City Breaks",
+      "description": "Find the best cities in Serbia for lively streets, fortress landmarks, riverside settings and urban breaks with strong local character. Serbia travel, culture, city guide."
+    },
+    "/cities/romania/": {
+      "slug": "romania",
+      "name": "Romania",
+      "title": "Romania City Guide | Saxon Towns, Historic Cores & City Break Ideas",
+      "description": "Browse the best cities in Romania for old-town squares, fortified heritage, museums and atmospheric streets that reward slower travel. Romania travel, landmarks, city breaks."
+    },
+    "/cities/portugal/": {
+      "slug": "portugal",
+      "name": "Portugal",
+      "title": "Portugal City Guide | Coastal Cities, Tiles, Views & Local Flavour",
+      "description": "Explore the best cities in Portugal for hilltop viewpoints, tiled façades, waterfront districts, food culture and short trips with substance. Portugal travel, city breaks, heritage."
+    },
+    "/cities/poland/": {
+      "slug": "poland",
+      "name": "Poland",
+      "title": "Poland City Guide | Old Town Squares, History & Smart City Breaks",
+      "description": "Discover the best cities in Poland for rebuilt historic cores, market squares, museum time and landmark-rich itineraries. Poland travel, heritage, urban culture."
+    },
+    "/cities/norway/": {
+      "slug": "norway",
+      "name": "Norway",
+      "title": "Norway City Guide | Fjord Gateways, Harbours & Scenic Urban Stops",
+      "description": "Find the best cities in Norway for harbour walks, fjord-linked views, compact centres and culture-focused stops within dramatic landscapes. Norway travel, city breaks, scenery."
+    },
+    "/cities/north-macedonia/": {
+      "slug": "north-macedonia",
+      "name": "North Macedonia",
+      "title": "North Macedonia City Guide | Lakeside Heritage, Bazaars & Old Quarters",
+      "description": "Browse the best cities in North Macedonia for Ottoman-era streets, lakeside views, fortress landmarks and layered historical character. Balkans travel, heritage, city guide."
+    },
+    "/cities/netherlands/": {
+      "slug": "netherlands",
+      "name": "Netherlands",
+      "title": "Netherlands City Guide | Canals, Design, Museums & Easy Urban Travel",
+      "description": "Explore the best cities in the Netherlands for canalside walks, art museums, cycling-friendly centres and compact itineraries full of character. Dutch travel, city breaks, landmarks."
+    },
+    "/cities/montenegro/": {
+      "slug": "montenegro",
+      "name": "Montenegro",
+      "title": "Montenegro City Guide | Adriatic Old Towns, Bay Views & Historic Stops",
+      "description": "Compare the best cities in Montenegro for walled old towns, coastal scenery, bay panoramas and short breaks with strong visual appeal. Montenegro travel, heritage, seaside."
+    },
+    "/cities/moldova/": {
+      "slug": "moldova",
+      "name": "Moldova",
+      "title": "Moldova City Guide | Compact Cities, Culture & Slower Urban Travel",
+      "description": "Find the best cities in Moldova for manageable sightseeing, local museums, parks and low-key urban breaks with a distinctive regional feel. Moldova travel, culture, city guide."
+    },
+    "/cities/luxembourg/": {
+      "slug": "luxembourg",
+      "name": "Luxembourg",
+      "title": "Luxembourg City Guide | Cliffside Views, Fortifications & Compact Breaks",
+      "description": "Explore the best cities in Luxembourg for dramatic viewpoints, fortification heritage, walkable centres and polished short itineraries. Luxembourg travel, landmarks, city guide."
+    },
+    "/cities/lithuania/": {
+      "slug": "lithuania",
+      "name": "Lithuania",
+      "title": "Lithuania City Guide | Baroque Streets, Baltic Heritage & Urban Character",
+      "description": "Browse the best cities in Lithuania for church spires, layered old towns, riverside walks and city breaks with Baltic identity. Lithuania travel, heritage, architecture."
+    },
+    "/cities/liechtenstein/": {
+      "slug": "liechtenstein",
+      "name": "Liechtenstein",
+      "title": "Liechtenstein City Guide | Alpine Views, Compact Towns & Easy Stops",
+      "description": "Discover the best cities in Liechtenstein for mountain-framed streets, calm urban stops and easy sightseeing within a compact country. Alpine travel, local character, city guide."
+    },
+    "/cities/latvia/": {
+      "slug": "latvia",
+      "name": "Latvia",
+      "title": "Latvia City Guide | Art Nouveau, Old Towns & Baltic City Breaks",
+      "description": "Compare the best cities in Latvia for riverside walks, Baltic atmosphere, heritage architecture and manageable urban itineraries. Latvia travel, city guide, culture."
+    },
+    "/cities/italy/": {
+      "slug": "italy",
+      "name": "Italy",
+      "title": "Italy City Guide | Historic Centres, Museums, Food & Landmark Cities",
+      "description": "Find the best cities in Italy for Renaissance art, cathedral squares, local food culture and urban travel shaped by history at every turn. Italy travel, heritage, city breaks."
+    },
+    "/cities/ireland/": {
+      "slug": "ireland",
+      "name": "Ireland",
+      "title": "Ireland City Guide | Pub Streets, History & Coastal Urban Escapes",
+      "description": "Explore the best cities in Ireland for literary heritage, liveable centres, pub culture, coastal proximity and memorable short breaks. Ireland travel, culture, city guide."
+    },
+    "/cities/iceland/": {
+      "slug": "iceland",
+      "name": "Iceland",
+      "title": "Iceland City Guide | Nordic Streets, Harbour Stops & Scenic Gateways",
+      "description": "Browse the best cities in Iceland for colourful streets, waterfront atmosphere, museums and easy access to dramatic landscapes. Iceland travel, city breaks, scenery."
+    },
+    "/cities/hungary/": {
+      "slug": "hungary",
+      "name": "Hungary",
+      "title": "Hungary City Guide | Baths, Riverside Views & Historic Urban Breaks",
+      "description": "Discover the best cities in Hungary for thermal culture, grand squares, riverfront settings and architecture-heavy itineraries. Hungary travel, heritage, city guide."
+    },
+    "/cities/greece/": {
+      "slug": "greece",
+      "name": "Greece",
+      "title": "Greece City Guide | Ancient Heritage, Seafront Cities & Local Life",
+      "description": "Compare the best cities in Greece for archaeological depth, old quarters, seafront walks and city breaks that balance heritage with daily life. Greece travel, landmarks, culture."
+    },
+    "/cities/germany/": {
+      "slug": "germany",
+      "name": "Germany",
+      "title": "Germany City Guide | Museums, Old Towns & High-Quality City Breaks",
+      "description": "Explore the best cities in Germany for rebuilt historic cores, major museums, riverfront walks and neighbourhood-rich urban travel. Germany city breaks, culture, architecture."
+    },
+    "/cities/georgia/": {
+      "slug": "georgia",
+      "name": "Georgia",
+      "title": "Georgia City Guide | Hilltop Churches, Food Culture & Lively Streets",
+      "description": "Find the best cities in Georgia for dramatic settings, church heritage, strong local food culture and urban breaks full of contrast. Georgia travel, landmarks, city guide."
+    },
+    "/cities/france/": {
+      "slug": "france",
+      "name": "France",
+      "title": "France City Guide | Museums, Old Town Texture & Elegant Urban Travel",
+      "description": "Browse the best cities in France for museum depth, historic centres, food culture, riverside walks and itinerary-friendly short breaks. France travel, city guide, heritage."
+    },
+    "/cities/finland/": {
+      "slug": "finland",
+      "name": "Finland",
+      "title": "Finland City Guide | Design, Waterfront Calm & Nordic Culture",
+      "description": "Discover the best cities in Finland for clean-lined design, waterfront promenades, museums and calm but characterful urban travel. Finland travel, city breaks, local atmosphere."
+    },
+    "/cities/estonia/": {
+      "slug": "estonia",
+      "name": "Estonia",
+      "title": "Estonia City Guide | Medieval Streets, Baltic Air & Compact Breaks",
+      "description": "Explore the best cities in Estonia for medieval centres, Baltic atmosphere, digital-age energy and easy sightseeing within compact urban cores. Estonia travel, heritage, city guide."
+    },
+    "/cities/denmark/": {
+      "slug": "denmark",
+      "name": "Denmark",
+      "title": "Denmark City Guide | Harbours, Design & Relaxed Urban Getaways",
+      "description": "Compare the best cities in Denmark for design-minded streets, harbour settings, museums and comfortable city breaks with strong local character. Denmark travel, culture, urban design."
+    },
+    "/cities/czech-republic/": {
+      "slug": "czech-republic",
+      "name": "Czech Republic",
+      "title": "Czech Republic City Guide | Old Squares, Castles & Beer-Hall Character",
+      "description": "Find the best cities in the Czech Republic for preserved old towns, castle silhouettes, café stops and urban travel packed with atmosphere. Czech travel, heritage, city breaks."
+    },
+    "/cities/cyprus/": {
+      "slug": "cyprus",
+      "name": "Cyprus",
+      "title": "Cyprus City Guide | Harbours, Archaeology & Sunlit Coastal Stops",
+      "description": "Browse the best cities in Cyprus for old harbours, coastal walks, archaeological sites and slower Mediterranean city breaks. Cyprus travel, beaches, heritage, local atmosphere."
+    },
+    "/cities/croatia/": {
+      "slug": "croatia",
+      "name": "Croatia",
+      "title": "Croatia City Guide | Walled Towns, Adriatic Views & Historic Streets",
+      "description": "Discover the best cities in Croatia for seaside old towns, Roman remains, fortress viewpoints and urban breaks with Adriatic character. Croatia travel, heritage, coastal cities."
+    },
+    "/cities/bulgaria/": {
+      "slug": "bulgaria",
+      "name": "Bulgaria",
+      "title": "Bulgaria City Guide | Historic Cores, Culture & Coast-to-Mountain Cities",
+      "description": "Explore the best cities in Bulgaria for old quarters, church heritage, mountain-linked day trips and Black Sea urban stops. Bulgaria travel, city breaks, landmarks."
+    },
+    "/cities/bosnia-and-herzegovina/": {
+      "slug": "bosnia-and-herzegovina",
+      "name": "Bosnia and Herzegovina",
+      "title": "Bosnia and Herzegovina City Guide | Bridges, Bazaars & Layered History",
+      "description": "Find the best cities in Bosnia and Herzegovina for Ottoman heritage, Austro-Hungarian traces, riverside settings and memorable urban travel. Balkans travel, landmarks, city guide."
+    },
+    "/cities/belgium/": {
+      "slug": "belgium",
+      "name": "Belgium",
+      "title": "Belgium City Guide | Guild Houses, Museums, Chocolate & Short Trips",
+      "description": "Compare the best cities in Belgium for grand squares, canal charm, museum time and food-led short breaks with compact itineraries. Belgium travel, city guide, heritage."
+    },
+    "/cities/belarus/": {
+      "slug": "belarus",
+      "name": "Belarus",
+      "title": "Belarus City Guide | Monumental Centres, Parks & Cultural Stops",
+      "description": "Browse the best cities in Belarus for broad avenues, cultural institutions, riverside parks and straightforward urban sightseeing. Belarus travel, city guide, landmarks."
+    },
+    "/cities/austria/": {
+      "slug": "austria",
+      "name": "Austria",
+      "title": "Austria City Guide | Imperial Streets, Cafés, Museums & Alpine Gateways",
+      "description": "Discover the best cities in Austria for palace culture, coffeehouse life, major museums and scenic urban bases near the Alps. Austria travel, heritage, city breaks."
+    },
+    "/cities/armenia/": {
+      "slug": "armenia",
+      "name": "Armenia",
+      "title": "Armenia City Guide | Monastery Heritage, Mountain Views & Deep History",
+      "description": "Explore the best cities in Armenia for church heritage, mountain-framed streets, Soviet layers and history-rich urban travel. Armenia travel, architecture, cultural depth."
+    },
+    "/cities/andorra/": {
+      "slug": "andorra",
+      "name": "Andorra",
+      "title": "Andorra City Guide | Mountain Towns, Outdoor Access & Compact Breaks",
+      "description": "Find the best cities in Andorra for Pyrenean views, hiking access, winter travel and compact urban stops between mountain days. Andorra travel, scenery, city guide."
+    },
+    "/cities/albania/": {
+      "slug": "albania",
+      "name": "Albania",
+      "title": "Albania City Guide | Adriatic Stops, Ottoman Streets & Heritage Escapes",
+      "description": "Browse the best cities in Albania for coastal atmosphere, historic quarters, mountain-backed views and urban travel with strong regional identity. Albania travel, city breaks, heritage."
+    }
+  }
+}

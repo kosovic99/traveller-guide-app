@@ -23,34 +23,34 @@
                    lg:grid-cols-5
                    xl:grid-cols-6">
             @for (it of items; track track($index, it)) {
-            <button type="button" class="w-full text-left" (click)="openCity(it)">
+            <a [routerLink]="cityRoute(it)" class="block w-full text-left">
               <app-card variant="miniSquare" [title]="it.title" [subtitle]="it.subtitle" [imageSrc]="it.imageSrc"
                 [badge]="'City'" tone="slate" [flag]="it.flag"
                 [metaRight]="it.attractionCount ? (it.attractionCount + ' attractions') : null">
               </app-card>
-            </button>
+            </a>
             }
           </div>
         </div>
 
         <!--  STICKY SIDEBAR (20%) -->
-      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
-        <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
-        <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
-        <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
-      </div>
+        <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+          <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
+          <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
+          <app-ad-banner variant="sidebar" class="p-4"></app-ad-banner>
+        </div>
       </div>
 
       <!--  MOBILE/TABLET: 2 kolone + inline ads -->
       <div class="mt-6 md:hidden">
         <div class="grid grid-cols-2 gap-3">
           @for (it of items; let i = $index; track track($index, it)) {
-          <button type="button" class="w-full text-left" (click)="openCity(it)">
+          <a [routerLink]="cityRoute(it)" class="block w-full text-left">
             <app-card variant="miniSquare" [title]="it.title" [subtitle]="it.subtitle" [imageSrc]="it.imageSrc"
               [badge]="'City'" tone="slate" [flag]="it.flag"
               [metaRight]="it.attractionCount ? (it.attractionCount + ' attractions') : null">
             </app-card>
-          </button>
+          </a>
 
           @if (showInlineAdAfter(i)) {
           <app-ad-banner variant="inline" class="block col-span-2"></app-ad-banner>

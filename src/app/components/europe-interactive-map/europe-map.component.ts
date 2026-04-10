@@ -227,10 +227,12 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
     return this.availableSlugs.has(slug);
   }
 
-  private navigateToCountry(slug: string): void {
-    // promijeni rutu ako ti je drugačije (npr. ['/countries', slug, 'cities'])
-    this.router.navigate(['/cities', slug]);
-  }
+private navigateToCountry(slug: string): void {
+  const countrySlug = (slug ?? '').trim();
+  if (!countrySlug) return;
+
+  this.router.navigateByUrl(this.buildAppUrl(`cities/${countrySlug}`));
+}
 
   private findCountryAnchor(target: EventTarget | null): SVGElement | null {
     if (!target) return null;
@@ -311,4 +313,29 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
     this.hoveredSlug = '';
     this.hoveredName = '';
   }
+
+private buildAppUrl(
+  path: string,
+  queryParams?: Record<string, string | number | boolean | null | undefined>
+): string {
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
+
+  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
+
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryParams ?? {})) {
+    if (value === undefined || value === null) continue;
+
+    const str = String(value).trim();
+    if (!str) continue;
+
+    params.set(key, str);
+  }
+
+  const qs = params.toString();
+  return qs ? `${finalPath}?${qs}` : finalPath;
+}
 }

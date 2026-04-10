@@ -78,40 +78,68 @@ export class HomeComponent implements OnInit {
     ).subscribe();
   }
 
-  // ✅ Category page ostaje
-  goToCategory(categorySlug: string) {
-    this.router.navigate(['/categories', categorySlug]);
+goToCategory(categorySlug: string): void {
+  const slug = (categorySlug ?? '').trim();
+  if (!slug) return;
+
+  this.router.navigateByUrl(this.buildAppUrl(`categories/${slug}`));
+}
+
+onExploreItem(it: ExploreItemRef): void {
+  if (!it) return;
+
+  if (it.kind === 'city') {
+    const citySlug = (it.slug ?? '').trim();
+    if (!citySlug) return;
+
+    this.router.navigateByUrl(this.buildAppUrl(`attractions/${citySlug}`));
+    return;
+  }
+}
+private buildAppUrl(
+  path: string,
+  queryParams?: Record<string, string | number | boolean | null | undefined>
+): string {
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
+
+  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
+
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryParams ?? {})) {
+    if (value === undefined || value === null) continue;
+
+    const str = String(value).trim();
+    if (!str) continue;
+
+    params.set(key, str);
   }
 
-  // ✅ Explore click: kanonske rute (NEMA /countries/.../cities/...)
-  onExploreItem(it: ExploreItemRef) {
-    if (!it) return;
+  const qs = params.toString();
+  return qs ? `${finalPath}?${qs}` : finalPath;
+}
 
-    // Najčešće: city item
-    if (it.kind === 'city') {
-      this.router.navigate(['/attractions', it.slug]);
-      return;
-    }
+onSearchSelected(item: SearchItem): void {
+  if (!item) return;
 
+  if (item.type === 'country' && item.countrySlug) {
+    this.router.navigateByUrl(this.buildAppUrl(`cities/${item.countrySlug}`));
+    return;
   }
 
-  // ✅ Search dropdown klik: kanonske rute
-  onSearchSelected(item: SearchItem) {
-    if (!item) return;
-
-    if (item.type === 'country') {
-      this.router.navigate(['/cities', item.countrySlug]);
-      return;
-    }
-
-    if (item.type === 'city') {
-      this.router.navigate(['/attractions', item.citySlug]);
-      return;
-    }
-
-    // attraction -> otvori grad i fokusiraj atrakciju
-    this.router.navigate(['/attractions', item.citySlug, item.attractionSlug]);
+  if (item.type === 'city' && item.citySlug) {
+    this.router.navigateByUrl(this.buildAppUrl(`attractions/${item.citySlug}`));
+    return;
   }
+
+  if (item.type === 'attraction' && item.citySlug && item.attractionSlug) {
+    this.router.navigateByUrl(
+      this.buildAppUrl(`attractions/${item.citySlug}/${item.attractionSlug}`)
+    );
+  }
+}
 
   private toneFor(slug: string): ExploreBlock['tone'] {
     const s = (slug || '').toLowerCase();

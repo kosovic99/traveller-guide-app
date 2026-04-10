@@ -22,6 +22,9 @@ import { JsonLdService } from '../../services/json-ld.service';
 import { City } from '../../models/domains';
 import { AdBannerComponent } from '../../components/ad-banner/ad-banner.component';
 import { environment } from '../../../environment/environment';
+import { applyBasicSeo } from '../../seo/seo-apply';
+import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
+import { getSeoEntry } from '../../seo/seo-registry';
 
 @Component({
   selector: 'app-attraction-detail',
@@ -163,75 +166,72 @@ export class AttractionDetailComponent implements OnInit {
     return city.attractions.find((a: any) => (a?.slug ?? '').trim() === s) ?? null;
   }
 
-  private applySeo(city: City | null): void {
-    if (!city?.name || !this.selectedAttraction?.name || !this.citySlug || !this.attractionSlug) {
-      return;
-    }
-
-    const cityName = city.name;
-    const countryName = city.country?.name?.trim() || '';
-    const countryPart = countryName ? `, ${countryName}` : '';
-    const aName = (this.selectedAttraction.name || '').trim();
-
-    const origin = isPlatformBrowser(this.platformId)
-      ? this.document.location.origin
-      : environment.siteUrl;
-
-    const canonical = `${origin}/attractions/${this.citySlug}/${this.attractionSlug}`;
-    const pageTitle = `${aName} in ${cityName}${countryPart}`;
-    const desc =
-      `Discover ${aName} in ${cityName}${countryPart}. Find highlights, practical information, and more places to visit nearby.`;
-
-    this.title.setTitle(`${pageTitle} | Traveller Guide`);
-    this.meta.updateTag({ name: 'description', content: desc });
-
-    this.meta.updateTag({ property: 'og:title', content: pageTitle });
-    this.meta.updateTag({ property: 'og:description', content: desc });
-    this.meta.updateTag({ property: 'og:type', content: 'article' });
-    this.meta.updateTag({ property: 'og:url', content: canonical });
-
-    const img = this.selectedAttraction?.foto
-      ? this.getCoverImage(this.selectedAttraction.foto)
-      : this.getCoverImage(city.foto);
-
-    if (img) {
-      this.meta.updateTag({ property: 'og:image', content: img });
-    }
-
-    this.setCanonicalUrl(canonical);
-
-    this.jsonLd.setJsonLd('page', {
-      '@context': 'https://schema.org',
-      '@type': 'TouristAttraction',
-      name: aName,
-      url: canonical,
-      image: img ? [img] : undefined,
-      description: this.stripHtml(this.selectedAttraction?.description),
-      isPartOf: {
-        '@type': 'City',
-        name: cityName,
-        url: `${origin}/attractions/${this.citySlug}`,
-      },
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: cityName,
-        addressCountry: countryName || undefined,
-      },
-    });
+private applySeo(city: City | null): void {
+  if (!city?.name || !this.selectedAttraction?.name || !this.citySlug || !this.attractionSlug) {
+    return;
   }
 
-  private setCanonicalUrl(url: string): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+  const path = buildSeoPath(`/attractions/${this.citySlug}/${this.attractionSlug}`);
+  const cityPath = buildSeoPath(`/attractions/${this.citySlug}`);
+  const canonical = buildSeoUrl(path);
+  const cityUrl = buildSeoUrl(cityPath);
 
-    const head = this.document.head;
-    if (!head) return;
+  const entry = getSeoEntry(path);
 
-    let link = head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (!link) {
-      link = this.document.createElement('link');
-      link.setAttribute('rel', 'canonical');
-      head.appendChild(link);
-    }
-    link.setAttribute('href', url);
+  const fallbackTitle = `${this.selectedAttraction.name} in ${city.name} | Traveller Guide`;
+  const fallbackDescription =
+    `Discover ${this.selectedAttraction.name} in ${city.name}. Find highlights, practical information, and more places to visit nearby.`;
+
+  const pageTitle = entry?.title ?? fallbackTitle;
+  const desc = entry?.description ?? fallbackDescription;
+
+  const img = this.selectedAttraction?.foto
+    ? this.getCoverImage(this.selectedAttraction.foto)
+    : this.getCoverImage(city.foto);
+
+  applyBasicSeo(this.title, this.meta, pageTitle, desc, canonical, img, 'article');
+  this.setCanonicalUrl(canonical);
+
+  this.jsonLd.setJsonLd('page', {
+    '@context': 'https://schema.org',
+    '@type': 'TouristAttraction',
+    name: this.selectedAttraction.name,
+    url: canonical,
+    image: img ? [img] : undefined,
+    description: desc,
+    isPartOf: {
+      '@type': 'City',
+      name: city.name,
+      url: cityUrl,
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: city.name,
+      addressCountry: city.country?.name || undefined,
+    },
+  });
+}
+
+    private setCanonicalUrl(url: string): void {
+      const head = this.document.head;
+      if (!head) return;
+
+      let link = head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+      if (!link) {
+        link = this.document.createElement('link');
+        link.setAttribute('rel', 'canonical');
+        head.appendChild(link);
+      }
+      link.setAttribute('href', url);
+  }
+
+    private buildSeoUrl(path: string): string {
+    const base = environment.siteUrl.replace(/\/+$/, '');
+    const cleanPath = (path || '')
+      .split('?')[0]
+      .split('#')[0]
+      .replace(/^\/+|\/+$/g, '');
+
+    return cleanPath ? `${base}/${cleanPath}/` : `${base}/`;
   }
 }

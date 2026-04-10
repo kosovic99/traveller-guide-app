@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DOCUMENT, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
@@ -13,6 +13,10 @@ import { City } from '../../models/domains';
 import { CardComponent } from '../../components/card/card.component';
 import { AdBannerComponent } from '../../components/ad-banner/ad-banner.component';
 import { Meta, Title } from '@angular/platform-browser';
+import { environment } from '../../../environment/environment';
+import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
+import { getSeoEntry } from '../../seo/seo-registry';
+import { applyBasicSeo } from '../../seo/seo-apply';
 
 @Component({
   selector: 'app-country-cities-view',
@@ -34,6 +38,7 @@ export class CountryCitiesViewComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(ComponentsService);
   private readonly cache = inject(DataCacheService);
+  private readonly document = inject(DOCUMENT);
 
 
   ngOnInit(): void {
@@ -47,18 +52,26 @@ export class CountryCitiesViewComponent implements OnInit {
       this.loading = true;
       this.spinner.show();
 
-      return this.resolveCountryName(slug).pipe(
-        take(1),
-        tap((countryName) => {
-          const name = (countryName || '').trim() || slug;
-          this.title.setTitle(`Traveller Guide — Best cities in ${name}`);
-          this.meta.updateTag({
-            name: 'description',
-            content: `Explore the best cities to visit in ${name}. Browse top attractions, city highlights, and travel tips on Traveller Guide.`
-          });
-        }),
-        map(() => slug)
-      );
+    return this.resolveCountryName(slug).pipe(
+      take(1),
+      tap((countryName) => {
+        const countryLabel = (countryName || '').trim() || slug;
+        const path = buildSeoPath(`/cities/${slug}`);
+        const canonical = buildSeoUrl(path);
+        const entry = getSeoEntry(path);
+
+        const fallbackTitle = `Best cities in ${countryLabel} | Traveller Guide`;
+        const fallbackDescription =
+          `Explore the best cities to visit in ${countryLabel}. Browse top attractions, city highlights, and travel tips on Traveller Guide.`;
+
+        const pageTitle = entry?.title ?? fallbackTitle;
+        const desc = entry?.description ?? fallbackDescription;
+
+        applyBasicSeo(this.title, this.meta, pageTitle, desc, canonical, undefined, 'website');
+        this.setCanonicalUrl(canonical);
+      }),
+      map(() => slug)
+    );
     }),
 
     switchMap((slug) =>
@@ -125,5 +138,28 @@ seoAltCity(city: string, country?: string) {
   return country
     ? `${city}, ${country} – top attractions and things to do`
     : `${city} – top attractions and things to do`;
+  }
+
+  private setCanonicalUrl(url: string): void {
+  const head = this.document.head;
+  if (!head) return;
+
+  let link = head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (!link) {
+    link = this.document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    head.appendChild(link);
+  }
+  link.setAttribute('href', url);
+}
+
+private buildSeoUrl(path: string): string {
+  const base = environment.siteUrl.replace(/\/+$/, '');
+  const cleanPath = (path || '')
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/^\/+|\/+$/g, '');
+
+  return cleanPath ? `${base}/${cleanPath}/` : `${base}/`;
 }
 }

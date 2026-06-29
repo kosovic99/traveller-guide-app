@@ -1,15 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { ADS_FLAG } from '../../config/adsense-flag';
+import { TRACKING_CONFIG } from '../../config/tracking.config';
 
 @Injectable({ providedIn: 'root' })
 export class AdsenseLoaderService {
-  private readonly flags = inject(ADS_FLAG);
+  private readonly config = inject(TRACKING_CONFIG);
   private loading?: Promise<void>;
 
-  load(client: string): Promise<void> {
-    if (!this.flags.adsense) return Promise.resolve();
+  load(): Promise<void> {
+    const adsense = this.config.adsense;
+    if (!adsense.enabled || !adsense.publisherId) return Promise.resolve();
 
-    // već ubačeno?
     if (document.querySelector('script[data-tg-adsense="1"]')) return Promise.resolve();
 
     if (this.loading) return this.loading;
@@ -18,10 +18,10 @@ export class AdsenseLoaderService {
       const s = document.createElement('script');
       s.async = true;
       s.crossOrigin = 'anonymous';
-      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsense.publisherId)}`;
       s.setAttribute('data-tg-adsense', '1');
       s.onload = () => resolve();
-      s.onerror = () => resolve(); // fail-safe
+      s.onerror = () => resolve();
       document.head.appendChild(s);
     });
 

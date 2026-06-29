@@ -98,11 +98,10 @@
               </div>
               <label class="inline-flex items-center gap-2">
                 <input
-                  #analyticsCb
                   type="checkbox"
                   class="h-4 w-4 rounded border-gray-300"
                   [checked]="analytics()"
-                  (change)="analytics.set(analyticsCb.checked)"
+                  (change)="onAnalyticsChange($event)"
                 />
                 <span class="text-sm text-gray-700">Allow</span>
               </label>
@@ -118,11 +117,10 @@
               </div>
               <label class="inline-flex items-center gap-2">
                 <input
-                  #marketingCb
                   type="checkbox"
                   class="h-4 w-4 rounded border-gray-300"
                   [checked]="marketing()"
-                  (change)="marketing.set(marketingCb.checked)"
+                  (change)="onMarketingChange($event)"
                 />
                 <span class="text-sm text-gray-700">Allow</span>
               </label>

@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TgLinkDirective } from '../../../seo/tg-link.directive';
 
 @Component({
   standalone: true,
   selector: 'app-legal-notice-page',
-  imports: [RouterLink],
+  imports: [TgLinkDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
 <main class="bg-white">
   <div class="mx-auto w-full max-w-[1000px] px-4 py-10 sm:px-6 lg:px-8">
@@ -51,7 +52,7 @@ import { RouterLink } from '@angular/router';
       <p>
         Traveller Guide may display advertising and/or use affiliate links. Sponsored or affiliate content will be clearly labeled.
         Advertising/marketing technologies are only activated if you consent in
-        <a routerLink="/cookie-settings" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Cookie settings</a>.
+        <a [tgLink]="'/cookie-settings'" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Cookie settings</a>.
       </p>
 
       <p class="pt-2 font-semibold text-gray-900">Liability for content</p>
@@ -77,7 +78,7 @@ import { RouterLink } from '@angular/router';
       </p>
 
       <p class="pt-2">
-        See also: <a routerLink="/privacy" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Privacy &amp; Cookies</a>.
+        See also: <a [tgLink]="'/privacy'" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Privacy &amp; Cookies</a>.
       </p>
     </div>
   </div>

@@ -8,6 +8,8 @@ export interface Country {
 
   city_count?: number;
   attraction_count?: number;
+  cityCount?: number;
+  attractionCount?: number;
 }
 
 export interface City {
@@ -30,6 +32,9 @@ export interface City {
 
   attractions?: Attraction[];
   attraction_count?: number;
+  attractionCount?: number;
+  countryName?: string;
+  countrySlug?: string;
   createdAt?: string | null;
   updatedAt?: string | null;
 }

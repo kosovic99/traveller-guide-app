@@ -23,7 +23,7 @@
                    lg:grid-cols-5
                    xl:grid-cols-6">
             @for (it of items; track track($index, it)) {
-            <a [routerLink]="cityRoute(it)" class="block w-full text-left">
+            <a [tgLink]="'/attractions/' + it.slug" class="block w-full text-left">
               <app-card variant="miniSquare" [title]="it.title" [subtitle]="it.subtitle" [imageSrc]="it.imageSrc"
                 [badge]="'City'" tone="slate" [flag]="it.flag"
                 [metaRight]="it.attractionCount ? (it.attractionCount + ' attractions') : null">
@@ -45,7 +45,7 @@
       <div class="mt-6 md:hidden">
         <div class="grid grid-cols-2 gap-3">
           @for (it of items; let i = $index; track track($index, it)) {
-          <a [routerLink]="cityRoute(it)" class="block w-full text-left">
+          <a [tgLink]="'/attractions/' + it.slug" class="block w-full text-left">
             <app-card variant="miniSquare" [title]="it.title" [subtitle]="it.subtitle" [imageSrc]="it.imageSrc"
               [badge]="'City'" tone="slate" [flag]="it.flag"
               [metaRight]="it.attractionCount ? (it.attractionCount + ' attractions') : null">

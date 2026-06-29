@@ -10,12 +10,13 @@ import {
   PLATFORM_ID,
   ViewChild,
   inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { CookieConsentService, TgConsent } from '../../services/cookies-and-ads/cookie-consent.service';
 import { AdsenseService } from '../../services/cookies-and-ads/adsense.service';
-import { ADS_FLAG } from '../../config/adsense-flag';
+import { TRACKING_CONFIG } from '../../config/tracking.config';
 
 type AdVariant = 'inline' | 'sidebar';
 
@@ -24,6 +25,7 @@ type AdVariant = 'inline' | 'sidebar';
   standalone: true,
   host: { class: 'block w-full' },
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (adsenseOn) {
       <div class="rounded-2xl bg-white ring-1 ring-slate-900/5 shadow-sm overflow-hidden">
@@ -38,9 +40,9 @@ type AdVariant = 'inline' | 'sidebar';
               #slot
               class="adsbygoogle block w-full"
               style="display:block"
-              [attr.data-ad-client]="adClient"
-              [attr.data-ad-slot]="adSlot"
-              [attr.data-ad-format]="format"
+              [attr.data-ad-client]="adClient || defaultAdClient"
+              [attr.data-ad-slot]="adSlot || defaultAdSlot"
+              [attr.data-ad-format]="format || defaultFormat"
               data-full-width-responsive="true"
             ></ins>
           } @else {
@@ -58,11 +60,11 @@ type AdVariant = 'inline' | 'sidebar';
 export class AdBannerComponent implements AfterViewInit, AfterViewChecked {
   @Input() variant: AdVariant = 'inline';
 
-  @Input() adClient = 'ca-pub-7030104177726948';
+  @Input() adClient?: string;
   /** IMPORTANT: keep as string */
-  @Input() adSlot = '9623168442';
+  @Input() adSlot?: string;
 
-  @Input() format: 'auto' | 'rectangle' | 'horizontal' | 'fluid' | 'autorelaxed' = 'auto';
+  @Input() format?: 'auto' | 'rectangle' | 'horizontal' | 'fluid' | 'autorelaxed';
 
   @ViewChild('slot') slot?: ElementRef<HTMLElement>;
   @ViewChild('box') box?: ElementRef<HTMLElement>;
@@ -73,9 +75,12 @@ export class AdBannerComponent implements AfterViewInit, AfterViewChecked {
 
   private readonly consent = inject(CookieConsentService);
   private readonly ads = inject(AdsenseService);
-  private readonly flags = inject(ADS_FLAG);
+  private readonly config = inject(TRACKING_CONFIG);
 
-  readonly adsenseOn = this.flags.adsense;
+  readonly adsenseOn = this.config.adsense.enabled;
+  readonly defaultAdClient = this.config.adsense.publisherId;
+  readonly defaultAdSlot = this.config.adsense.defaultSlot;
+  readonly defaultFormat = this.config.adsense.defaultFormat;
 
   private get isBrowser(): boolean {
     return isPlatformBrowser(this.platformId);

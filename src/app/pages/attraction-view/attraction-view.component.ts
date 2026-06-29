@@ -1,7 +1,7 @@
 import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT, isPlatformBrowser, CommonModule } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID, DestroyRef, inject, NgZone } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, Inject, OnInit, PLATFORM_ID, DestroyRef, inject, NgZone, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute, } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 
 import { Observable, of } from 'rxjs';
@@ -28,13 +28,16 @@ import { environment } from '../../../environment/environment';
 import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
 import { getSeoEntry } from '../../seo/seo-registry';
 import { applyBasicSeo } from '../../seo/seo-apply';
+import { TgLinkDirective } from '../../seo/tg-link.directive';
+import { logApiError } from '../../api/api-error';
 
 @Component({
   selector: 'app-attraction-view',
   templateUrl: './attraction-view.component.html',
   styleUrls: ['./attraction-view.component.css'],
   standalone: true,
-  imports: [CommonModule, PrevNextComponent, CustomSwiperComponent, AdBannerComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [CommonModule, PrevNextComponent, CustomSwiperComponent, AdBannerComponent, TgLinkDirective],
 })
 export class AttractionViewComponent implements OnInit {
   viewMode: 'list' | 'carousel' = 'list';
@@ -87,7 +90,7 @@ export class AttractionViewComponent implements OnInit {
             this.applySeo(city);
           }),
           catchError((err) => {
-            console.error('getAttractionsByCitySlug failed', err);
+            logApiError('city-attractions.detail', err);
             return of(null);
           }),
           finalize(() => {

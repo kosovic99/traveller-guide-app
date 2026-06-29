@@ -8,12 +8,13 @@ describe('CustomSwiperComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CustomSwiperComponent]
+      imports: [CustomSwiperComponent]
     })
     .compileComponents();
 
     fixture = TestBed.createComponent(CustomSwiperComponent);
     component = fixture.componentInstance;
+    (HTMLElement.prototype as HTMLElement & { initialize?: () => void }).initialize ??= () => {};
     fixture.detectChanges();
   });
 

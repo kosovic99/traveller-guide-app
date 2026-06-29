@@ -3,14 +3,14 @@
 
     @if (cities$ | async; as cities) {
 
-          <header class="container mx-auto px-4 pt-4 pb-2">
-            <h1 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
-              Cities in {{ countrySlug.toLocaleUpperCase() }}
-            </h1>
-            <h2 class="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Choose a city to see top attractions, must-see sights, and local highlights.
-            </h2>
-          </header>
+    <header class="container mx-auto px-4 pt-4 pb-2">
+      <h1 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+        Cities in {{ countrySlug.toLocaleUpperCase() }}
+      </h1>
+      <h2 class="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        Choose a city to see top attractions, must-see sights, and local highlights.
+      </h2>
+    </header>
 
     <div class="container mx-auto px-4 py-6">
       <div class="flex flex-col lg:flex-row lg:items-start lg:gap-6">
@@ -27,12 +27,13 @@
                               xl:basis-[20%] xl:max-w-[20%]
                               2xl:basis-[16.6667%] 2xl:max-w-[16.6667%]">
                 <div class="m-2">
-                  <app-card [routerLink]="['/attractions', cityRouteSlug(city)]" [title]="city.name"
-                    [imageAlt]="seoAltCity(city.name, city.country?.name)"
-                    [linkTitle]="seoTitleCity(city.name, city.country?.name)"
-                    [subtitle]="citySubtitle(city)" [imageSrc]="city.foto || '/assets/default-cover.jpg'" badge="City"
-                    tone="orange" variant="default">
-                  </app-card>
+                  <a [tgLink]="'/attractions/' + cityRouteSlug(city)" class="block">
+                    <app-card [title]="city.name" [imageAlt]="seoAltCity(city.name, $safeNavigationMigration(city.country?.name))"
+                      [linkTitle]="seoTitleCity(city.name, $safeNavigationMigration(city.country?.name))" [subtitle]="citySubtitle(city)"
+                      [imageSrc]="city.foto || '/assets/default-cover.jpg'" badge="City" tone="orange"
+                      variant="default">
+                    </app-card>
+                  </a>
                 </div>
               </div>
               }
@@ -43,10 +44,11 @@
           <div class="lg:hidden grid grid-cols-2 gap-4">
             @for (city of cities; let i = $index; track (city.name + '-' + i)) {
 
-            <app-card [routerLink]="['/attractions', cityRouteSlug(city)]" [title]="city.name"
-              [subtitle]="citySubtitle(city)" [imageSrc]="city.foto || '/assets/default-cover.jpg'" badge="City"
-              tone="orange" variant="default">
-            </app-card>
+            <a [tgLink]="'/attractions/' + cityRouteSlug(city)" class="block">
+              <app-card [title]="city.name" [subtitle]="citySubtitle(city)"
+                [imageSrc]="city.foto || '/assets/default-cover.jpg'" badge="City" tone="orange" variant="default">
+              </app-card>
+            </a>
 
             @if (((i + 1) % 10) === 0) {
             <app-ad-banner variant="inline" class="block col-span-2"></app-ad-banner>
@@ -57,12 +59,12 @@
         </div>
 
         <!-- RIGHT STICKY AD (10–15%) desktop only -->
-      <aside class="hidden lg:block self-start">
-        <div class="w-full min-w-[240px] max-w-[340px] ml-auto space-y-4">
-          <app-ad-banner variant="sidebar"></app-ad-banner>
-          <app-ad-banner variant="sidebar"></app-ad-banner>
-        </div>
-      </aside>
+        <aside class="hidden lg:block self-start">
+          <div class="w-full min-w-[240px] max-w-[340px] ml-auto space-y-4">
+            <app-ad-banner variant="sidebar"></app-ad-banner>
+            <app-ad-banner variant="sidebar"></app-ad-banner>
+          </div>
+        </aside>
 
       </div>
     </div>

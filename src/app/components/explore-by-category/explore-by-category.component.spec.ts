@@ -8,7 +8,7 @@ describe('ExploreByCategoryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ExploreByCategoryComponent]
+      imports: [ExploreByCategoryComponent]
     })
     .compileComponents();
 

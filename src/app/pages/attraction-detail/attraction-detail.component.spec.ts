@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { AttractionDetailComponent } from './attraction-detail.component';
 
@@ -8,7 +9,7 @@ describe('AttractionDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AttractionDetailComponent]
+      imports: [RouterTestingModule, AttractionDetailComponent]
     })
     .compileComponents();
 

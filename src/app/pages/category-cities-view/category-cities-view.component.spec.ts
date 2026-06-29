@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { CategoryCitiesViewComponent } from './category-cities-view.component';
 
@@ -8,7 +9,7 @@ describe('CategoryCitiesViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CategoryCitiesViewComponent]
+      imports: [RouterTestingModule, CategoryCitiesViewComponent]
     })
     .compileComponents();
 

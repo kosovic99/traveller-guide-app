@@ -12,12 +12,12 @@
           <!--  Breadcrumb -->
           <nav aria-label="Breadcrumb" class="mb-4">
             <ol class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <li><a routerLink="/">Home</a></li>
+              <li><a [tgLink]="'/'">Home</a></li>
 
               @if (city.country?.slug) {
               <li>/</li>
               <li>
-                <a [routerLink]="['/cities', city.country!.slug]">
+                <a [tgLink]="'/cities/' + city.country!.slug">
                   {{ city.country!.name }}
                 </a>
               </li>
@@ -25,7 +25,7 @@
 
               <li>/</li>
               <li>
-                <a [routerLink]="['/attractions', citySlug]" class="hover:underline">
+                <a [tgLink]="'/attractions/' + citySlug" class="hover:underline">
                   {{ city.name }}
                 </a>
               </li>
@@ -44,7 +44,7 @@
                 <div class="w-full sm:w-[38%] lg:w-[35%]">
                   <div class="relative w-full aspect-[3/2] overflow-hidden rounded-2xl shadow-sm">
                     <img [src]="getImageSrc(selectedAttraction.foto)"
-                      [alt]="selectedAttraction.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                      [alt]="selectedAttraction.name + ' in ' + city.name + (city.country?.name ? ', ' + $safeNavigationMigration(city.country?.name) : '')"
                       class="w-full h-full object-cover" (error)="onPlaceError($event)" />
                   </div>
                 </div>
@@ -63,7 +63,7 @@
                   </div>
 
                   <div class="mt-4">
-                    <a [routerLink]="['/attractions', citySlug]" class="text-sm text-emerald-700 hover:underline">
+                    <a [tgLink]="'/attractions/' + citySlug" class="text-sm text-emerald-700 hover:underline">
                       ← Back to {{ city.name }} city guide
                     </a>
                   </div>
@@ -88,11 +88,11 @@
               @if (relatedAttractions.length > 0) {
               <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @for (place of relatedAttractions; track trackSlug($index, place)) {
-                <a [routerLink]="['/attractions', citySlug, place.slug]"
+                <a [tgLink]="'/attractions/' + citySlug + '/' + place.slug"
                   class="block rounded-2xl bg-slate-50 hover:bg-slate-100 ring-1 ring-slate-900/5 p-4 transition">
                   <div class="relative w-full aspect-[3/2] overflow-hidden rounded-xl shadow-sm">
                     <img [src]="getImageSrc(place.foto)"
-                      [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                      [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + $safeNavigationMigration(city.country?.name) : '')"
                       class="w-full h-full object-cover" (error)="onRelatedImageError($event)" />
                   </div>
 

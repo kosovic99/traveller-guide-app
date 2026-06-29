@@ -1,5 +1,5 @@
-import { Component, DOCUMENT, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, DOCUMENT, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
   Observable, map, switchMap, take, tap, of, filter,
@@ -17,13 +17,16 @@ import { environment } from '../../../environment/environment';
 import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
 import { getSeoEntry } from '../../seo/seo-registry';
 import { applyBasicSeo } from '../../seo/seo-apply';
+import { TgLinkDirective } from '../../seo/tg-link.directive';
+import { logApiError } from '../../api/api-error';
 
 @Component({
   selector: 'app-country-cities-view',
   standalone: true,
   templateUrl: './country-cities-view.component.html',
   styleUrls: ['./country-cities-view.component.css'],
-  imports: [CommonModule, RouterLink, CardComponent, NgxSpinnerComponent,AdBannerComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [CommonModule, TgLinkDirective, CardComponent, NgxSpinnerComponent,AdBannerComponent],
 })
 export class CountryCitiesViewComponent implements OnInit {
   cities$!: Observable<City[]>;
@@ -79,7 +82,7 @@ export class CountryCitiesViewComponent implements OnInit {
         map((res) => (res ?? []) as City[]),
         tap((cities) => this.service.setCitiesInCountry(slug, cities)),
         catchError((err) => {
-          console.error('[CountryCities] getCitiesByCountry ERROR:', err);
+          logApiError('country-cities.list', err);
           return of([] as City[]);
         }),
         finalize(() => {

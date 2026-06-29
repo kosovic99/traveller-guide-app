@@ -7,19 +7,22 @@ import {
   PLATFORM_ID,
   ViewChild,
   inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { catchError, of } from 'rxjs';
+import { logApiError } from '../../api/api-error';
 
 import { ComponentsService } from '../../services/components.service';
 import { Country } from '../../models/domains';
+import { buildAppPath } from '../../seo/seo-path';
 
 @Component({
   selector: 'app-europe-map',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './europe-map.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./europe-map.component.css'],
 })
 export class EuropeMapComponent implements OnInit, AfterViewInit {
@@ -28,18 +31,14 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
   hoveredName = '';
   private hoveredSlug = '';
 
-  private readonly router = inject(Router);
   private readonly service = inject(ComponentsService);
+  private readonly document = inject(DOCUMENT);
 
   private svgEnhanced = false;
 
-  // slugs koji postoje u bazi (da možemo disable-ovati klik ako nema)
   private availableSlugs = new Set<string>();
-
-  // map: normalizovano ime iz DB -> slug iz DB
   private dbNameToSlug = new Map<string, string>();
 
-  // ručne alias-e (samo ako ti DB i SVG naziv ne “legnu”)
   private readonly manualAliases: Record<string, string> = {
     'czech republic': 'czechia',
     'republic of ireland': 'ireland',
@@ -68,7 +67,7 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
       .getCountriesList()
       .pipe(
         catchError((err) => {
-          console.error('getCountriesList failed', err);
+          logApiError('europe-map.countries', err);
           return of([] as Country[]);
         })
       )
@@ -86,10 +85,6 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
     this.svgEnhanced = true;
     this.applyAvailabilityToSvg();
   }
-
-  // =========================
-  // ✅ SVG EVENT DELEGATION
-  // =========================
 
   onSvgClick(ev: MouseEvent): void {
     const a = this.findCountryAnchor(ev.target);
@@ -131,7 +126,6 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
     const name = ((a as any).dataset?.name as string | undefined) ?? '';
     const slug = ((a as any).dataset?.slug as string | undefined) ?? '';
 
-    // mali “anti-spam”
     if (slug === this.hoveredSlug) return;
 
     this.hoveredSlug = slug;
@@ -163,10 +157,6 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
     this.clearActive();
   }
 
-  // =========================
-  // ✅ INTERNAL HELPERS
-  // =========================
-
   private ingestCountries(list: Country[]): void {
     this.availableSlugs = new Set(
       (list ?? [])
@@ -196,8 +186,8 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
       (a as any).dataset.slug = slug;
       (a as any).dataset.name = name;
 
-      a.setAttribute('tabindex', '-1');       // ne ulazi u tab order :contentReference[oaicite:1]{index=1}
-      a.setAttribute('focusable', 'false');   // “belt & suspenders” za SVG UA :contentReference[oaicite:2]{index=2}
+      a.setAttribute('tabindex', '-1');
+      a.setAttribute('focusable', 'false');
 
       a.classList.add('tg-country');
     }
@@ -216,34 +206,34 @@ export class EuropeMapComponent implements OnInit, AfterViewInit {
       if (!slug) continue;
 
       const ok = this.isAvailable(slug);
-
       a.setAttribute('data-available', ok ? '1' : '0');
     }
   }
 
   private isAvailable(slug: string): boolean {
-    // dok se lista ne učita, nemoj da blokiraš klik
     if (!this.availableSlugs.size) return true;
     return this.availableSlugs.has(slug);
   }
 
-private navigateToCountry(slug: string): void {
-  const countrySlug = (slug ?? '').trim();
-  if (!countrySlug) return;
+  private navigateToCountry(slug: string): void {
+    const countrySlug = (slug ?? '').trim();
+    if (!countrySlug) return;
 
-  this.router.navigateByUrl(this.buildAppUrl(`cities/${countrySlug}`));
-}
+    this.goToUrl(buildAppPath(`cities/${countrySlug}`));
+  }
+
+  private goToUrl(url: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.document.location.assign(url);
+  }
 
   private findCountryAnchor(target: EventTarget | null): SVGElement | null {
     if (!target) return null;
     const el = target as Element;
-
-    const a = el.closest?.('a.tg-country') as SVGElement | null;
-    return a;
+    return el.closest?.('a.tg-country') as SVGElement | null;
   }
 
   private getAnchorTitle(a: Element): string {
-    // radi i za xlink:title i title
     const t =
       a.getAttribute('xlink:title') ||
       a.getAttribute('title') ||
@@ -255,15 +245,12 @@ private navigateToCountry(slug: string): void {
   private resolveSlugFromName(name: string): string {
     const normalized = this.normalizeName(name);
 
-    // 1) direktno iz DB po imenu
     const dbSlug = this.dbNameToSlug.get(normalized);
     if (dbSlug) return dbSlug;
 
-    // 2) ručni aliasi
     const alias = this.manualAliases[normalized];
     if (alias) return alias;
 
-    // 3) fallback slugify
     return this.slugify(name);
   }
 
@@ -288,7 +275,6 @@ private navigateToCountry(slug: string): void {
       .replace(/(^-|-$)/g, '');
   }
 
-  // ✅ koristi DB slug ako postoji, fallback na slugify (isto kao kod tebe)
   private countryRouteSlug(c: Country): string {
     const s = (c as any)?.slug;
     if (s && String(s).trim()) return String(s).trim();
@@ -314,28 +300,28 @@ private navigateToCountry(slug: string): void {
     this.hoveredName = '';
   }
 
-private buildAppUrl(
-  path: string,
-  queryParams?: Record<string, string | number | boolean | null | undefined>
-): string {
-  const cleanPath = (path || '')
-    .split('?')[0]
-    .split('#')[0]
-    .replace(/^\/+|\/+$/g, '');
+  private buildAppUrl(
+    path: string,
+    queryParams?: Record<string, string | number | boolean | null | undefined>
+  ): string {
+    const cleanPath = (path || '')
+      .split('?')[0]
+      .split('#')[0]
+      .replace(/^\/+|\/+$/g, '');
 
-  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
+    const finalPath = cleanPath ? `/${cleanPath}/` : '/';
 
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(queryParams ?? {})) {
-    if (value === undefined || value === null) continue;
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(queryParams ?? {})) {
+      if (value === undefined || value === null) continue;
 
-    const str = String(value).trim();
-    if (!str) continue;
+      const str = String(value).trim();
+      if (!str) continue;
 
-    params.set(key, str);
+      params.set(key, str);
+    }
+
+    const qs = params.toString();
+    return qs ? `${finalPath}?${qs}` : finalPath;
   }
-
-  const qs = params.toString();
-  return qs ? `${finalPath}?${qs}` : finalPath;
-}
 }

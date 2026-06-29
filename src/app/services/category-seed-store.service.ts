@@ -1,19 +1,18 @@
 import { Injectable } from "@angular/core";
-import { HttpClient, HttpParams } from "@angular/common/http";
 import { BehaviorSubject, Observable, catchError, of, shareReplay, tap } from "rxjs";
+import { map } from "rxjs/operators";
 import type { CategorySeedResponse } from "../models/category-seed";
 import { Category, City } from "../models/domains";
-import { environment } from "../../environment/environment";
+import { TravellerGuideApiClient } from "../api/traveller-guide-api.client";
+import { toCategorySeed } from "../api/traveller-guide-api.mappers";
+import { logApiError } from "../api/api-error";
 
 @Injectable({ providedIn: "root" })
 export class CategorySeedStoreService {
-  // ✅ promijeni po potrebi (ili prebaci u environment)
-  private readonly baseUrl = environment.siteUrl + '/v1/api';
-
   readonly categories$ = new BehaviorSubject<Category[]>([]);
   readonly loaded$ = new BehaviorSubject<boolean>(false);
 
-  private countriesOnce$?: Observable<CategorySeedResponse>;
+  private readonly seedRequests = new Map<number, Observable<CategorySeedResponse>>();
 
   private citiesById = new Map<number, City>();
   private categoryIds = new Map<string, number[]>();
@@ -21,23 +20,33 @@ export class CategorySeedStoreService {
   // home “top 24 random”
   private topSubjects = new Map<string, BehaviorSubject<City[]>>();
 
-  constructor(private http: HttpClient) {}
+  constructor(private api: TravellerGuideApiClient) {}
 
   loadCategorySeed(top = 24): Observable<CategorySeedResponse> {
-    if (this.countriesOnce$) return this.countriesOnce$;
+    const normalizedTop = Math.max(1, Math.floor(top || 24));
+    const cached = this.seedRequests.get(normalizedTop);
+    if (cached) return cached;
 
-    const params = new HttpParams().set("entity", "city").set("top", String(top));
-
-    this.countriesOnce$ = this.http
-      .get<CategorySeedResponse>(`${this.baseUrl}/categories`, { params })
+    const request$ = this.api
+      .getCategories("city", normalizedTop)
       .pipe(
+        map((res) => toCategorySeed(res, normalizedTop)),
         tap((res) => this.hydrate(res)),
         catchError((err) => {
-          console.error("[categories] load failed", err);
+          logApiError("categories.load", err);
           this.categories$.next([]);
           this.loaded$.next(true);
           return of({
-            meta: { entity: "city", top, categories_count: 0, cities_count: 0, links_count: 0 },
+            meta: {
+              entity: "city",
+              top: normalizedTop,
+              categories_count: 0,
+              cities_count: 0,
+              links_count: 0,
+              categoriesCount: 0,
+              citiesCount: 0,
+              linksCount: 0,
+            },
             categories: [],
             citiesById: {},
             categoryCityIds: {},
@@ -47,7 +56,8 @@ export class CategorySeedStoreService {
         shareReplay({ bufferSize: 1, refCount: false })
       );
 
-    return this.countriesOnce$;
+    this.seedRequests.set(normalizedTop, request$);
+    return request$;
   }
 
   ensureTopCities(categorySlug: string, top = 24, pool = 120): void {
@@ -129,10 +139,10 @@ export class CategorySeedStoreService {
       this.categoryIds.set(slug, uniq);
     }
 
-    // fill top section
+    // Refresh existing subjects too, so a later top=24 load replaces earlier smaller samples.
     const top = res.meta?.top ?? 24;
     for (const c of res.categories ?? []) {
-      this.ensureTopCities(c.slug, top, 120);
+      this.refreshTopCities(c.slug, top, 120);
     }
 
     this.loaded$.next(true);

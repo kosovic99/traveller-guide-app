@@ -1,4 +1,3 @@
-// src/app/models/category-seed.ts
 import { Category, City } from "./domains";
 
 export interface CategorySeedMeta {
@@ -7,6 +6,9 @@ export interface CategorySeedMeta {
   categories_count: number;
   cities_count: number;
   links_count: number;
+  categoriesCount?: number;
+  citiesCount?: number;
+  linksCount?: number;
 }
 
 export interface CategorySeedResponse {

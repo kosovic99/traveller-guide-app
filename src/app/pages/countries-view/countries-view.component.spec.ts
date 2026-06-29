@@ -7,7 +7,7 @@ describe('CountryViewComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CountriesViewComponent]
+      imports: [CountriesViewComponent]
     });
     fixture = TestBed.createComponent(CountriesViewComponent);
     component = fixture.componentInstance;

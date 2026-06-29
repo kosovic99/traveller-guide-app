@@ -9,12 +9,16 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
+  computed,
   inject,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CardComponent, CardTone } from '../card/card.component';
 import { CategorySeedStoreService } from '../../services/category-seed-store.service';
 import { City } from '../../models/domains';
+import { TgLinkDirective } from '../../seo/tg-link.directive';
+import { buildAppPath } from '../../seo/seo-path';
 
 export type ExploreTone =
   | 'slate'
@@ -62,18 +66,22 @@ type BlockState = {
 @Component({
   selector: 'app-explore-by-category',
   standalone: true,
-  imports: [CommonModule, CardComponent],
+  imports: [CommonModule, TgLinkDirective, CardComponent],
   templateUrl: './explore-by-category.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExploreByCategoryComponent implements OnChanges {
   @Input({ required: true }) blocks: ExploreBlock[] = [];
-  @Input() pageSize = 24; // ✅ 24 random
+  @Input() pageSize = 24;
 
+  // ostavljeno zbog kompatibilnosti ako parent već binduje ove outpute
   @Output() itemSelected = new EventEmitter<ExploreItemRef>();
   @Output() categoryMore = new EventEmitter<string>();
 
-  activeKey = '';
+  readonly activeKey = signal('');
+  readonly activeBlock = computed(() =>
+    this.blocks.find((b) => b.key === this.activeKey()) ?? null
+  );
 
   private readonly seed = inject(CategorySeedStoreService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -83,43 +91,48 @@ export class ExploreByCategoryComponent implements OnChanges {
 
   ngOnChanges(ch: SimpleChanges): void {
     if (ch['blocks']) {
-      if (!this.activeKey && this.blocks?.length) this.activeKey = this.blocks[0].key;
-      if (this.activeKey && !this.blocks.some(b => b.key === this.activeKey) && this.blocks?.length) {
-        this.activeKey = this.blocks[0].key;
+      if (!this.activeKey() && this.blocks?.length) {
+        this.activeKey.set(this.blocks[0].key);
       }
-      this.ensureLoaded(this.activeKey);
+
+      if (
+        this.activeKey() &&
+        !this.blocks.some((b) => b.key === this.activeKey()) &&
+        this.blocks?.length
+      ) {
+        this.activeKey.set(this.blocks[0].key);
+      }
+
+      for (const block of this.blocks ?? []) {
+        this.ensureLoaded(block.key);
+      }
     }
   }
 
-  get activeBlock(): ExploreBlock | null {
-    return this.blocks.find(b => b.key === this.activeKey) ?? null;
-  }
-
   selectKey(key: string): void {
-    if (this.activeKey === key) return;
-    this.activeKey = key;
+    if (this.activeKey() === key) return;
+    this.activeKey.set(key);
     this.ensureLoaded(key);
     this.cdr.markForCheck();
   }
 
-  pickItem(it: ExploreItemRef): void {
-    this.itemSelected.emit(it);
-  }
-
-  moreCitiesForCategory(): void {
-    if (!this.activeKey) return;
-    this.categoryMore.emit(this.activeKey);
-  }
-
   get loading(): boolean {
-    return this.getState(this.activeKey).loading;
+    return this.getState(this.activeKey()).loading;
   }
 
   get pageItems(): ExploreItemRef[] {
-    return this.getState(this.activeKey).items;
+    return this.getState(this.activeKey()).items;
   }
 
-  // ---------------- private ----------------
+  cityRoute(it: ExploreItemRef): string {
+    const citySlug = (it?.slug ?? '').trim();
+    return buildAppPath(`attractions/${citySlug}`);
+  }
+
+  categoryRoute(categorySlug: string): string {
+    const slug = (categorySlug ?? '').trim();
+    return buildAppPath(`categories/${slug}`);
+  }
 
   private getState(key: string): BlockState {
     if (!this.state.has(key)) {
@@ -133,22 +146,21 @@ export class ExploreByCategoryComponent implements OnChanges {
     if (!key) return;
 
     const s = this.getState(key);
-    if (s.items.length) return; // već popunjeno
+    if (s.items.length) return;
+    if (s.loading) return;
 
     s.loading = true;
     this.cdr.markForCheck();
 
-    // ✅ seed je već učitan u Home-u; ali ako user dođe direktno, ovo je i dalje safe
     this.seed.loadCategorySeed(this.pageSize)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        // osiguraj random top 24 iz memorije
         this.seed.ensureTopCities(key, this.pageSize, 120);
 
         this.seed.topCities$(key)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe((cities) => {
-            s.items = (cities ?? []).map(c => this.cityToItem(c));
+            s.items = (cities ?? []).map((c) => this.cityToItem(c));
             s.loading = false;
             this.cdr.markForCheck();
           });
@@ -222,7 +234,5 @@ export class ExploreByCategoryComponent implements OnChanges {
   }
 
   trackBlock = (_: number, b: ExploreBlock) => b.key;
-
-  // ✅ FIX: track by id (nema NG0955)
   trackItem = (_: number, it: ExploreItemRef) => it.id;
 }

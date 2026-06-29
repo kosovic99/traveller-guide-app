@@ -1,6 +1,6 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { Component, DestroyRef, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, DestroyRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { distinctUntilChanged, map, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
@@ -10,9 +10,10 @@ import { CardComponent } from '../../components/card/card.component';
 import { City } from '../../models/domains';
 import { AdBannerComponent } from '../../components/ad-banner/ad-banner.component';
 import { environment } from '../../../environment/environment';
-import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
+import { buildAppPath, buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
 import { getSeoEntry } from '../../seo/seo-registry';
 import { applyBasicSeo } from '../../seo/seo-apply';
+import { TgLinkDirective } from '../../seo/tg-link.directive';
 
 type VmItem = {
   id: number;
@@ -28,7 +29,8 @@ type VmItem = {
 @Component({
   selector: 'app-category-cities-view',
   standalone: true,
-  imports: [CommonModule, CardComponent, AdBannerComponent, RouterLink],
+  imports: [CommonModule, CardComponent, AdBannerComponent, TgLinkDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './category-cities-view.component.html',
 })
 export class CategoryCitiesViewComponent {
@@ -186,42 +188,13 @@ export class CategoryCitiesViewComponent {
     return n > 0 && n % everyItems === 4;
   }
 
-  cityRoute(it: VmItem): string[] {
-    return ['/attractions', it.slug];
-  }
 
 openCity(it: VmItem): void {
   const citySlug = (it?.slug ?? '').trim();
   if (!citySlug) return;
 
-  this.router.navigateByUrl(this.buildAppUrl(`attractions/${citySlug}`));
+  this.router.navigateByUrl(buildAppPath(`attractions/${citySlug}`));
   }
-
-private buildAppUrl(
-  path: string,
-  queryParams?: Record<string, string | number | boolean | null | undefined>
-): string {
-  const cleanPath = (path || '')
-    .split('?')[0]
-    .split('#')[0]
-    .replace(/^\/+|\/+$/g, '');
-
-  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
-
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(queryParams ?? {})) {
-    if (value === undefined || value === null) continue;
-
-    const str = String(value).trim();
-    if (!str) continue;
-
-    params.set(key, str);
-  }
-
-  const qs = params.toString();
-  return qs ? `${finalPath}?${qs}` : finalPath;
-}
-
   track = (_: number, it: VmItem) => it.id;
 
   private dedupeById(list: VmItem[]): VmItem[] {
@@ -231,17 +204,15 @@ private buildAppUrl(
   }
 
   private toVm(c: City): VmItem {
-    const anyC = c as any;
-
     return {
-      id: anyC.id,
-      title: anyC.name,
-      subtitle: anyC.country?.name ?? anyC.country_name ?? '',
-      slug: anyC.slug,
-      countrySlug: anyC.country?.slug ?? anyC.country_slug ?? undefined,
-      flag: anyC.country?.flag ?? null,
-      attractionCount: anyC.attraction_count ?? null,
-      imageSrc: anyC.foto ?? null,
+      id: c.id,
+      title: c.name,
+      subtitle: c.country?.name ?? c.countryName ?? '',
+      slug: c.slug,
+      countrySlug: c.country?.slug ?? c.countrySlug ?? undefined,
+      flag: c.country?.flag ?? null,
+      attractionCount: c.attractionCount ?? c.attraction_count ?? null,
+      imageSrc: c.foto ?? null,
     };
   }
 

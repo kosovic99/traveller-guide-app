@@ -6,6 +6,7 @@ import {
   inject,
   OnInit,
   afterNextRender,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
@@ -19,16 +20,18 @@ import { Meta, Title } from '@angular/platform-browser';
 import { JsonLdService } from './services/json-ld.service';
 
 import { AdsenseService } from './services/cookies-and-ads/adsense.service';
+import { AdsenseLoaderService } from './services/cookies-and-ads/adsense-loader.service';
 import { CookieConsentService, TgConsent } from './services/cookies-and-ads/cookie-consent.service';
 import { GoogleTagService } from './services/cookies-and-ads/google-tag.service';
 
-import { ADS_FLAG } from './config/adsense-flag';
+import { TRACKING_CONFIG } from './config/tracking.config';
 import { environment } from '../environment/environment';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [RouterOutlet, HeaderComponent, FooterComponent, CookieConsentComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="min-h-screen flex flex-col">
       <app-header></app-header>
@@ -50,6 +53,7 @@ export class AppComponent implements OnInit {
 
   private readonly router = inject(Router);
   private readonly ads = inject(AdsenseService);
+  private readonly adsenseLoader = inject(AdsenseLoaderService);
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
@@ -57,7 +61,7 @@ export class AppComponent implements OnInit {
   private readonly consent = inject(CookieConsentService);
   private readonly gtagSrv = inject(GoogleTagService);
 
-  private readonly flags = inject(ADS_FLAG);
+  private readonly tracking = inject(TRACKING_CONFIG);
 
   private readonly defaultTitle =
     'travel guide, city guide, things to do - Traveller Guide';
@@ -72,6 +76,8 @@ export class AppComponent implements OnInit {
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
+
+    this.gtagSrv.init();
 
     this.consent.consent$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -95,22 +101,25 @@ export class AppComponent implements OnInit {
 
   private runAdsIfAllowed(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    if (!this.flags.adsense) return;
+    if (!this.tracking.adsense.enabled) return;
     if (!this.currentConsent?.marketing) return;
 
     if (this.t1) clearTimeout(this.t1);
     if (this.t2) clearTimeout(this.t2);
 
     this.zone.runOutsideAngular(() => {
-      requestAnimationFrame(() => this.ads.pushAllPending());
-      this.t1 = setTimeout(() => this.ads.pushAllPending(), 600);
-      this.t2 = setTimeout(() => this.ads.pushAllPending(), 1600);
+      void this.adsenseLoader.load().then(() => {
+        requestAnimationFrame(() => this.ads.pushAllPending());
+        this.t1 = setTimeout(() => this.ads.pushAllPending(), 600);
+        this.t2 = setTimeout(() => this.ads.pushAllPending(), 1600);
+      });
     });
   }
 
   ngOnInit(): void {
     this.titleSrv.setTitle(this.defaultTitle);
     this.meta.updateTag({ name: 'description', content: this.defaultDescription });
+    this.updateAdsenseMetaTag();
 
     this.jsonLd.setJsonLd('website', {
       '@context': 'https://schema.org',
@@ -132,6 +141,16 @@ export class AppComponent implements OnInit {
       url: environment.siteUrl,
       logo: environment.siteUrl + '/assets/logo.png',
       sameAs: ['https://www.instagram.com/traveller-guide'],
+    });
+  }
+
+  private updateAdsenseMetaTag(): void {
+    const adsense = this.tracking.adsense;
+    if (!adsense.enabled || !adsense.addPublisherMetaTag || !adsense.publisherId) return;
+
+    this.meta.updateTag({
+      name: 'google-adsense-account',
+      content: adsense.publisherId,
     });
   }
 }

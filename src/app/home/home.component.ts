@@ -1,5 +1,5 @@
 import { catchError, finalize, of, tap } from 'rxjs';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, NgZone, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, NgZone, OnInit, PLATFORM_ID, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 
@@ -10,6 +10,7 @@ import { SearchItem } from '../models/models';
 import { EuropeMapComponent } from '../components/europe-interactive-map/europe-map.component';
 import { AdBannerComponent } from '../components/ad-banner/ad-banner.component';
 import { isPlatformBrowser } from '@angular/common';
+import { buildAppPath } from '../seo/seo-path';
 
 @Component({
   selector: 'app-home',
@@ -17,6 +18,7 @@ import { isPlatformBrowser } from '@angular/common';
   styleUrl: './home.component.css',
   standalone: true,
   imports: [EuropeMapComponent, ExploreByCategoryComponent,AdBannerComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class HomeComponent implements OnInit {
@@ -82,7 +84,7 @@ goToCategory(categorySlug: string): void {
   const slug = (categorySlug ?? '').trim();
   if (!slug) return;
 
-  this.router.navigateByUrl(this.buildAppUrl(`categories/${slug}`));
+  this.router.navigateByUrl(buildAppPath(`categories/${slug}`));
 }
 
 onExploreItem(it: ExploreItemRef): void {
@@ -92,51 +94,27 @@ onExploreItem(it: ExploreItemRef): void {
     const citySlug = (it.slug ?? '').trim();
     if (!citySlug) return;
 
-    this.router.navigateByUrl(this.buildAppUrl(`attractions/${citySlug}`));
+    this.router.navigateByUrl(buildAppPath(`attractions/${citySlug}`));
     return;
   }
-}
-private buildAppUrl(
-  path: string,
-  queryParams?: Record<string, string | number | boolean | null | undefined>
-): string {
-  const cleanPath = (path || '')
-    .split('?')[0]
-    .split('#')[0]
-    .replace(/^\/+|\/+$/g, '');
-
-  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
-
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(queryParams ?? {})) {
-    if (value === undefined || value === null) continue;
-
-    const str = String(value).trim();
-    if (!str) continue;
-
-    params.set(key, str);
-  }
-
-  const qs = params.toString();
-  return qs ? `${finalPath}?${qs}` : finalPath;
 }
 
 onSearchSelected(item: SearchItem): void {
   if (!item) return;
 
   if (item.type === 'country' && item.countrySlug) {
-    this.router.navigateByUrl(this.buildAppUrl(`cities/${item.countrySlug}`));
+    this.router.navigateByUrl(buildAppPath(`cities/${item.countrySlug}`));
     return;
   }
 
   if (item.type === 'city' && item.citySlug) {
-    this.router.navigateByUrl(this.buildAppUrl(`attractions/${item.citySlug}`));
+    this.router.navigateByUrl(buildAppPath(`attractions/${item.citySlug}`));
     return;
   }
 
   if (item.type === 'attraction' && item.citySlug && item.attractionSlug) {
     this.router.navigateByUrl(
-      this.buildAppUrl(`attractions/${item.citySlug}/${item.attractionSlug}`)
+      buildAppPath(`attractions/${item.citySlug}/${item.attractionSlug}`)
     );
   }
 }
@@ -175,3 +153,4 @@ onSearchSelected(item: SearchItem): void {
     return map[s] ?? '';
   }
 }
+

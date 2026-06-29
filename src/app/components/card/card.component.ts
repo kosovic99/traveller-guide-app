@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { TgLinkDirective } from '../../seo/tg-link.directive';
 
 export type CardVariant = 'default' | 'mini' | 'miniSquare';
 
@@ -22,13 +22,13 @@ export type CardTag = { label: string; tone?: CardTone };
 @Component({
   selector: 'app-card',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, TgLinkDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './card.component.html',
 })
 export class CardComponent implements OnChanges {
   @Input() routerLink: any[] | string | null = null;
-  @Input() queryParams: Record<string, any> | null = null;
-
+  @Input() queryParams?: Record<string, string | number | boolean | null | undefined>;
   @Input({ required: true }) title!: string;
   @Input() subtitle?: string | null;
 
@@ -38,9 +38,8 @@ export class CardComponent implements OnChanges {
   @Input() badge?: string | null;
   @Input() icon?: string | null;
 
-  // ✅ NEW
-  @Input() flag?: string | null;       // URL do SVG/PNG
-  @Input() metaRight?: string | null;  // npr "142 attractions"
+  @Input() flag?: string | null;
+  @Input() metaRight?: string | null;
 
   @Input() tone: CardTone = 'slate';
   @Input() variant: CardVariant = 'default';
@@ -48,14 +47,39 @@ export class CardComponent implements OnChanges {
   @Input() kicker?: string | null;
   @Input() tags?: CardTag[] | null;
 
-  @Input() linkTitle?: string | null;   // tooltip + SEO phrase npr "Best things to do in Vienna"
-  @Input() ariaLabel?: string | null;   // accessibility (može isto kao linkTitle)
+  @Input() linkTitle?: string | null;
+  @Input() ariaLabel?: string | null;
   @Input() imgTitle?: string | null;
 
   imgOk = true;
 
   ngOnChanges(ch: SimpleChanges): void {
     if (ch['imageSrc']) this.imgOk = true;
+  }
+
+  get cardLink(): string | null {
+    return this.normalizeRouterLinkInput(this.routerLink);
+  }
+
+  private normalizeRouterLinkInput(value: any[] | string | null): string | null {
+    if (value === null || value === undefined) return null;
+
+    if (typeof value === 'string') {
+      const s = value.trim();
+      return s || null;
+    }
+
+    if (!Array.isArray(value)) return null;
+
+    const parts = value
+      .filter((x) => x !== null && x !== undefined)
+      .filter((x) => typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean')
+      .map((x) => String(x).trim())
+      .filter(Boolean)
+      .map((x) => x.replace(/^\/+|\/+$/g, ''))
+      .filter(Boolean);
+
+    return parts.length ? `/${parts.join('/')}` : '/';
   }
 
   onImgError(): void {
@@ -118,11 +142,11 @@ export class CardComponent implements OnChanges {
     };
     return map[this.tone];
   }
+
   private extractNumber(text?: string | null): number | null {
     const s = (text ?? '').trim();
     if (!s) return null;
 
-    // hvata prvi broj (npr "142 attractions" -> 142, "1,234" -> 1234)
     const m = s.match(/(\d[\d.,]*)/);
     if (!m) return null;
 
@@ -132,50 +156,45 @@ export class CardComponent implements OnChanges {
   }
 
   private inferredCount(): number | null {
-    // probaj metaRight pa subtitle (ako negdje nosi broj)
     return this.extractNumber(this.metaRight) ?? this.extractNumber(this.subtitle) ?? null;
   }
 
-  /** Hover/title na <a> wrapperu + (opciono) na slici */
   get resolvedLinkTitle(): string {
+    const explicit = (this.linkTitle ?? '').trim();
+    if (explicit) return explicit;
+
     const name = (this.title ?? '').trim();
     if (!name) return '';
 
     const count = this.inferredCount();
-
     const badge = (this.badge ?? '').toLowerCase();
 
-    // COUNTRY card
     if (badge === 'country') {
       return count
         ? `${name} — Explore ${count} most visited cities in ${name}`
         : `${name} — Explore the most visited cities in ${name}`;
     }
 
-    // CITY card
     if (badge === 'city') {
       return count
         ? `${name} — Discover ${count} top things to do & attractions in ${name}`
         : `${name} — Top things to do & attractions in ${name}`;
     }
 
-    // default fallback
     return name;
   }
 
-  /** a11y label (isto kao title) */
   get resolvedAriaLabel(): string {
-    return this.resolvedLinkTitle || (this.title ?? '');
+    const explicit = (this.ariaLabel ?? '').trim();
+    return explicit || this.resolvedLinkTitle || (this.title ?? '');
   }
 
-  /** Alt za sliku (SEO + accessibility) */
   get resolvedAlt(): string {
-    // alt neka bude kratak i informativan (ne mora rečenica)
     return (this.imageAlt ?? '').trim() || (this.title ?? '').trim();
   }
 
-  /** Tooltip na slici (ako želiš da i slika ima isti hover) */
   get resolvedImgTitle(): string {
-    return this.resolvedLinkTitle;
+    const explicit = (this.imgTitle ?? '').trim();
+    return explicit || this.resolvedLinkTitle;
   }
-  }
+}

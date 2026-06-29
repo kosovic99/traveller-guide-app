@@ -1,15 +1,17 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, retry, tap, of, map } from 'rxjs';
-import { City, Country } from '../models/domains';
-import { environment } from '../../environment/environment';
+import { Category, City, Country } from '../models/domains';
+import { TravellerGuideApiClient } from '../api/traveller-guide-api.client';
+import { toAttraction, toCategory, toCity, toCountry } from '../api/traveller-guide-api.mappers';
+import type { ApiCategorySeedDto } from '../api/traveller-guide-api.types';
 
 // ---- API types (categories) ----
 export type ApiCategory = {
-  id: number;
+  id?: number;
   slug: string;
   name: string;
   sort_order: number;
+  sortOrder?: number;
 };
 
 export type ApiCategoryCity = {
@@ -65,24 +67,24 @@ export class ComponentsService {
 
   private citiesInCountryCountrySlug = '';
 
-  private baseUrl = environment.siteUrl + '/v1/api';
-
-  constructor(private httpClient: HttpClient) {}
+  constructor(private api: TravellerGuideApiClient) {}
 
   // ---- COUNTRIES ----
   getCountriesList(): Observable<Country[]> {
-    return this.httpClient.get<Country[]>(`${this.baseUrl}/countries`).pipe(retry(1));
+    return this.api.getCountries().pipe(map((countries) => countries.map(toCountry)), retry(1));
+  }
+
+  getCountryBySlug(countrySlug: string): Observable<Country> {
+    return this.api.getCountryBySlug(countrySlug).pipe(map(toCountry), retry(1));
   }
 
   // ---- CITIES ----
   getCitiesByCountrySlug(countrySlug: string): Observable<City[]> {
-    const encoded = encodeURIComponent(countrySlug);
-    return this.httpClient.get<City[]>(`${this.baseUrl}/countries/${encoded}/cities`).pipe(retry(1));
+    return this.api.getCitiesByCountry(countrySlug).pipe(map((cities) => cities.map(toCity)), retry(1));
   }
 
   getCityBySlug(citySlug: string): Observable<City> {
-    const encoded = encodeURIComponent(citySlug);
-    return this.httpClient.get<City>(`${this.baseUrl}/cities/${encoded}`).pipe(retry(1));
+    return this.api.getCityDetail(citySlug).pipe(map(toCity), retry(1));
   }
 
   ensureCitiesInCountryForCountrySlug(countrySlug: string): Observable<City[]> {
@@ -105,13 +107,30 @@ export class ComponentsService {
 
   // ---- ATTRACTIONS ----
   getAttractionsByCitySlug(citySlug: string): Observable<City[]> {
-    const encoded = encodeURIComponent(citySlug);
-    return this.httpClient.get<City[]>(`${this.baseUrl}/cities/${encoded}/attractions`).pipe(retry(1));
+    return this.api.getAttractionsByCity(citySlug).pipe(
+      map((city) => [toCity(city)]),
+      retry(1)
+    );
+  }
+
+  getAttractionBySlug(citySlug: string, attractionSlug: string) {
+    return this.api.getAttractionDetail(citySlug, attractionSlug).pipe(map(toAttraction), retry(1));
   }
 
     // ---- CATEGORIES ----
   getCategories(): Observable<ApiCategory[]> {
-    return this.httpClient.get<ApiCategory[]>(`${this.baseUrl}/categories`).pipe(retry(1));
+    return this.api.getCategories('city').pipe(
+      map((res) =>
+        (res.categories ?? []).map((category) => {
+          const mapped = toCategory(category);
+          return {
+            ...mapped,
+            sort_order: mapped.sortOrder ?? 0,
+          };
+        })
+      ),
+      retry(1)
+    );
   }
 
   getCitiesByCategorySlug(
@@ -120,43 +139,39 @@ export class ComponentsService {
     perPage = 20,
     featured = false
   ): Observable<NormalizedCategoryCities> {
-    const encoded = encodeURIComponent(categorySlug);
-
-    let params = new HttpParams()
-      .set('page', String(page))
-      .set('per_page', String(perPage));
-
-    if (featured) params = params.set('featured', '1');
-
-    return this.httpClient
-      .get<ApiCategoryCitiesResponse>(`${this.baseUrl}/categories/${encoded}/cities`, { params })
+    return this.api
+      .getCategories('city', Math.max(perPage, 120))
       .pipe(
         retry(1),
         map((res) => {
-          // normalize category object
-          const categoryObj =
-            typeof res.category === 'string'
-              ? { slug: res.slug ?? categorySlug, name: res.category }
-              : res.category ?? { slug: categorySlug, name: categorySlug };
+          const payload = res as ApiCategorySeedDto;
+          const category = (payload.categories ?? []).find((item) => item.slug === categorySlug);
+          const ids = payload.categoryCityIds?.[categorySlug] ?? [];
+          const start = Math.max(0, page - 1) * perPage;
+          const pageIds = ids.slice(start, start + perPage);
+          const raw = pageIds
+            .map((id) => payload.citiesById?.[String(id)])
+            .filter((city): city is NonNullable<typeof city> => Boolean(city));
 
-          // normalize items array
-          const raw = (res.data ?? res.items ?? []) as ApiCategoryCity[];
+          const categoryObj = {
+            slug: category?.slug ?? categorySlug,
+            name: category?.name ?? categorySlug,
+          };
 
           const meta: ApiPaginationMeta =
-            res.meta ??
             ({
               current_page: page,
               per_page: perPage,
-              last_page: Math.max(1, Math.ceil((res.count ?? raw.length) / perPage)),
-              total: res.count ?? raw.length,
-              has_more_pages: (res.count ?? raw.length) > page * perPage,
+              last_page: Math.max(1, Math.ceil(ids.length / perPage)),
+              total: ids.length,
+              has_more_pages: ids.length > page * perPage,
             } as ApiPaginationMeta);
 
           const data = raw.map((x) => {
-            const cityName = (x.city_name ?? x.city ?? '').trim();
-            const citySlug = (x.city_slug ?? '').trim();
-            const countryName = (x.country_name ?? '').trim();
-            const countrySlug = (x.country_slug ?? '').trim();
+            const cityName = (x.name ?? '').trim();
+            const citySlug = (x.slug ?? '').trim();
+            const countryName = (x.countryName ?? '').trim();
+            const countrySlug = (x.countrySlug ?? '').trim();
 
             return {
               cityName,
@@ -164,8 +179,8 @@ export class ComponentsService {
               countryName,
               countrySlug,
               foto: (x.foto ?? null) as string | null,
-              score: Number(x.score ?? 0),
-              isFeatured: Number(x.is_featured ?? 0) === 1,
+              score: 0,
+              isFeatured: featured,
             };
           });
 

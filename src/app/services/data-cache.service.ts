@@ -1,10 +1,11 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, shareReplay, tap, timeout } from 'rxjs/operators';
 import { SearchItem } from './../models/models';
-import { environment } from '../../environment/environment';
+import { TravellerGuideApiClient } from '../api/traveller-guide-api.client';
+import { toSearchItem } from '../api/traveller-guide-api.mappers';
+import { logApiError } from '../api/api-error';
 
 type CachePayload = {
   version: string;
@@ -20,13 +21,10 @@ export class DataCacheService {
 
   private readonly platformId = inject(PLATFORM_ID);
 
-  // endpoint which returns { items: SearchItem[] }
-  private readonly INDEX_URL = environment.siteUrl + '/v1/api/search/all';
-
   private readonly index$ = new BehaviorSubject<SearchItem[]>([]);
   private preloadOnce$?: Observable<void>;
 
-  constructor(private http: HttpClient) {}
+  constructor(private api: TravellerGuideApiClient) {}
 
   preload(): Observable<void> {
     if (this.preloadOnce$) return this.preloadOnce$;
@@ -43,10 +41,12 @@ export class DataCacheService {
       return this.preloadOnce$;
     }
 
-    const req$ = this.http.get<{ items: SearchItem[] }>(this.INDEX_URL).pipe(
+    const req$ = this.api.search().pipe(
       timeout(15000),
       tap((resp) => {
-        const items = resp?.items ?? [];
+        const items = (resp?.items ?? [])
+          .map(toSearchItem)
+          .filter((item): item is SearchItem => Boolean(item));
 
         const withFlags = items.map((x) => ({
           ...x,
@@ -64,7 +64,7 @@ export class DataCacheService {
       }),
       map(() => void 0),
       catchError((err) => {
-        console.error('Preload search index failed', err);
+        logApiError('search.preload', err);
         return of(void 0);
       }),
       shareReplay(1)
@@ -76,17 +76,6 @@ export class DataCacheService {
 
   getIndex(): Observable<SearchItem[]> {
     return this.index$.asObservable();
-  }
-
-  private flagFile(countryName: string): string {
-    // "Serbia" -> "serbia-flag-icon.svg"
-    const slug = (countryName || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-    return `${slug}-flag-icon.svg`;
   }
 
   private readFromStorage(): CachePayload | null {

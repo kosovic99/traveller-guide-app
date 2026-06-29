@@ -8,7 +8,7 @@ describe('CookieConsentComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CookieConsentComponent]
+      imports: [CookieConsentComponent]
     })
     .compileComponents();
 

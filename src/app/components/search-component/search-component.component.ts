@@ -1,27 +1,24 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { Subject, Observable, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, startWith, switchMap, tap } from 'rxjs/operators';
 
 import { SearchService } from '../../services/search.service';
 import { SearchItem } from '../../models/models';
+import { buildAppPath } from '../../seo/seo-path';
 
 @Component({
   selector: 'app-header-search',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './search-component.component.html',
 })
 export class HeaderSearchComponent {
-  @Output() itemSelected = new EventEmitter<SearchItem>();
-
-  term = '';
-  open = false;
-
-  activeIndex = -1;
-  private latestItems: SearchItem[] = [];
+  readonly term = signal('');
+  readonly open = signal(false);
+  readonly activeIndex = signal(-1);
+  private readonly latestItems = signal<SearchItem[]>([]);
 
   private readonly term$ = new Subject<string>();
 
@@ -32,91 +29,94 @@ export class HeaderSearchComponent {
     distinctUntilChanged(),
     switchMap((t) => (t.length >= 3 ? this.search.searchPrefix(t, 10, 3) : of([]))),
     tap((items) => {
-      this.latestItems = items ?? [];
-      const shouldOpen = this.term.trim().length >= 3 && this.latestItems.length > 0;
-      this.open = shouldOpen;
-      this.activeIndex = shouldOpen ? 0 : -1;
+      this.latestItems.set(items ?? []);
+      const shouldOpen = this.term().trim().length >= 3 && this.latestItems().length > 0;
+      this.open.set(shouldOpen);
+      this.activeIndex.set(shouldOpen ? 0 : -1);
     })
   );
 
-  constructor(
-    private search: SearchService,
-    private router: Router
-  ) {}
+  constructor(private search: SearchService) {}
 
-  onInput() {
-    this.term$.next(this.term);
+  onInput(value: string): void {
+    this.term.set(value);
+    this.term$.next(value);
   }
 
-  onFocus() {
-    if (this.term.trim().length >= 3) {
-      this.open = true;
-      this.term$.next(this.term);
+  onFocus(): void {
+    if (this.term().trim().length >= 3) {
+      this.open.set(true);
+      this.term$.next(this.term());
     }
   }
 
-  onBlur() {
-    setTimeout(() => (this.open = false), 120);
+  onBlur(): void {
+    setTimeout(() => this.open.set(false), 120);
   }
 
-  onKeydown(e: KeyboardEvent) {
-    if (!this.open && this.latestItems.length && this.term.trim().length >= 3) {
-      this.open = true;
+  onKeydown(e: KeyboardEvent): void {
+    const latestItems = this.latestItems();
+    if (!this.open() && latestItems.length && this.term().trim().length >= 3) {
+      this.open.set(true);
     }
-    if (!this.open) return;
+    if (!this.open()) return;
 
     if (e.key === 'Escape') {
-      this.open = false;
+      this.open.set(false);
       return;
     }
 
-    if (!this.latestItems.length) return;
+    if (!latestItems.length) return;
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      this.activeIndex = (this.activeIndex + 1) % this.latestItems.length;
+      this.activeIndex.update((index) => (index + 1) % latestItems.length);
       return;
     }
 
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      this.activeIndex = (this.activeIndex - 1 + this.latestItems.length) % this.latestItems.length;
+      this.activeIndex.update((index) => (index - 1 + latestItems.length) % latestItems.length);
       return;
     }
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      const item = this.latestItems[this.activeIndex];
+      const item = latestItems[this.activeIndex()];
       if (item) this.select(item);
     }
   }
 
-select(item: SearchItem) {
-  this.open = false;
-  this.activeIndex = -1;
-  this.latestItems = [];
+  select(item: SearchItem): void {
+    const targetUrl = this.targetUrl(item);
+    if (!targetUrl) return;
 
-  this.itemSelected.emit(item);
+    this.open.set(false);
+    this.activeIndex.set(-1);
+    this.latestItems.set([]);
+    this.term.set('');
+    this.term$.next('');
 
-  let targetUrl: string | null = null;
-
-  if (item.type === 'country' && item.countrySlug) {
-    targetUrl = this.buildAppUrl(`cities/${item.countrySlug}`);
-  } else if (item.type === 'city' && item.citySlug) {
-    targetUrl = this.buildAppUrl(`attractions/${item.citySlug}`);
-  } else if (item.type === 'attraction' && item.citySlug && item.attractionSlug) {
-    targetUrl = this.buildAppUrl(`attractions/${item.citySlug}/${item.attractionSlug}`);
+    window.location.assign(targetUrl);
   }
 
-  if (targetUrl) {
-    this.router.navigateByUrl(targetUrl);
+  targetUrl(item: SearchItem): string | null {
+    if (item.type === 'country' && item.countrySlug) {
+      return buildAppPath(`cities/${item.countrySlug}`);
+    }
+
+    if (item.type === 'city' && item.citySlug) {
+      return buildAppPath(`attractions/${item.citySlug}`);
+    }
+
+    if (item.type === 'attraction' && item.citySlug && item.attractionSlug) {
+      return buildAppPath(`attractions/${item.citySlug}/${item.attractionSlug}`);
+    }
+
+    return null;
   }
 
-  this.term = '';
-  this.term$.next('');
-}
-
-  typeLabel(t: SearchItem['type']) {
+  typeLabel(t: SearchItem['type']): string {
     return t === 'country' ? 'Country' : t === 'city' ? 'City' : 'Attraction';
   }
 
@@ -126,33 +126,9 @@ select(item: SearchItem) {
     return `/assets/flags/${slug}-flag-icon.svg`;
   }
 
-  onFlagError(e: Event) {
+  onFlagError(e: Event): void {
     const img = e.target as HTMLImageElement | null;
     if (img) img.style.display = 'none';
   }
 
-private buildAppUrl(
-  path: string,
-  queryParams?: Record<string, string | number | boolean | null | undefined>
-): string {
-  const cleanPath = (path || '')
-    .split('?')[0]
-    .split('#')[0]
-    .replace(/^\/+|\/+$/g, '');
-
-  const finalPath = cleanPath ? `/${cleanPath}/` : '/';
-
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(queryParams ?? {})) {
-    if (value === undefined || value === null) continue;
-
-    const str = String(value).trim();
-    if (!str) continue;
-
-    params.set(key, str);
-  }
-
-  const qs = params.toString();
-  return qs ? `${finalPath}?${qs}` : finalPath;
-}
 }

@@ -1,6 +1,6 @@
 // app/app.config.client.ts
 import { ApplicationConfig, importProvidersFrom, inject, provideAppInitializer } from '@angular/core';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withPreloading, PreloadAllModules } from '@angular/router';
 import { routes } from './routes/app.routes';
@@ -36,7 +36,7 @@ export const clientConfig: ApplicationConfig = {
     cache.preload().subscribe();
     return Promise.resolve();
   }),
-    provideClientHydration(),
+    provideClientHydration(withNoIncrementalHydration()),
     importProvidersFrom(NgOptimizedImage),
     provideHttpClient(withFetch(), withInterceptorsFromDi()),
     importProvidersFrom(FormsModule, MatTabsModule, NgxSpinnerModule),

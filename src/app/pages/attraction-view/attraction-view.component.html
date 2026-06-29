@@ -12,12 +12,12 @@
           <!--  Breadcrumb -->
           <nav aria-label="Breadcrumb" class="mb-4">
             <ol class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <li><a routerLink="/">Home</a></li>
+              <li><a [tgLink]="'/'">Home</a></li>
 
               @if (city.country?.slug) {
               <li>/</li>
               <li>
-                <a [routerLink]="['/cities', city.country!.slug]">
+                <a [tgLink]="'/cities/' + city.country!.slug">
                   {{ city.country!.name }}
                 </a>
               </li>
@@ -38,7 +38,7 @@
                 <div class="w-full sm:w-[38%] lg:w-[35%]">
                   <div class="relative w-full aspect-[3/2] overflow-hidden rounded-2xl shadow-sm">
                     <img [src]="getCoverImage(city.foto)"
-                      [alt]="'City view of ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                      [alt]="'City view of ' + city.name + (city.country?.name ? ', ' + $safeNavigationMigration(city.country?.name) : '')"
                       class="w-full h-full object-cover" (error)="onCoverError($event)" />
                   </div>
                 </div>
@@ -123,7 +123,7 @@
               <section class="space-y-3">
                 <article class="attraction-card" [attr.data-attraction]="place.slug" [attr.id]="place.slug">
                   <img [src]="getImageSrc(place.foto)" [style.opacity]="getImageOpacity(place.foto)"
-                    [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                    [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + $safeNavigationMigration(city.country?.name) : '')"
                     class="attraction-image" (error)="onPlaceError($event)" />
 
                   <h2 class="text-xl font-semibold text-gray-900">
@@ -178,7 +178,7 @@
               <section class="space-y-3">
                 <article class="attraction-card" [attr.data-attraction]="place.slug" [attr.id]="place.slug">
                   <img [src]="getImageSrc(place.foto)" [style.opacity]="getImageOpacity(place.foto)"
-                    [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + city.country?.name : '')"
+                    [alt]="place.name + ' in ' + city.name + (city.country?.name ? ', ' + $safeNavigationMigration(city.country?.name) : '')"
                     class="attraction-image" (error)="onPlaceError($event)" />
 
                   <h2 class="text-xl font-semibold text-gray-900">

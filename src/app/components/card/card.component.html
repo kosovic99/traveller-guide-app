@@ -1,5 +1,5 @@
-<!-- CLICKABLE wrapper (crawlable link) -->
-<a *ngIf="routerLink; else cardNoLink" [routerLink]="routerLink" [queryParams]="queryParams" class="group block"
+<!-- CLICKABLE wrapper (crawlable canonical link) -->
+<a *ngIf="cardLink; else cardNoLink" [tgLink]="cardLink" [tgQueryParams]="queryParams" class="group block"
   [attr.title]="resolvedLinkTitle" [attr.aria-label]="resolvedAriaLabel">
   <ng-container [ngTemplateOutlet]="cardBody"></ng-container>
 </a>

@@ -1,7 +1,7 @@
 <div class="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
   <div class="flex-1">
 
-        <header class="container mx-auto px-2 pt-4 pb-2">
+    <header class="container mx-auto px-2 pt-4 pb-2">
       <h1 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
         Countries in Europe
       </h1>
@@ -10,7 +10,7 @@
       </h2>
     </header>
 
-    @if (!loading) {
+    @if (!loading()) {
 
     <!-- WRAPPER: content + right ad -->
     <div class="container mx-auto p-2 p-2">
@@ -22,24 +22,27 @@
           <!-- DESKTOP -->
           <div class="hidden lg:grid gap-5
                         grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            @for (country of countries; let i = $index; track country.name + '-' + i) {
-            <app-card [routerLink]="['/cities', countryRouteSlug(country)]" [title]="country.name"
-              [subtitle]="countrySubtitle(country)" [imageSrc]="country.foto || '/assets/default-cover.jpg'"
-              [imageAlt]="country.name" badge="Country" [icon]="country.flag || undefined" tone="emerald"
-              variant="default">
-            </app-card>
+            @for (country of countries(); let i = $index; track country.name + '-' + i) {
+            <a [tgLink]="'/cities/' + countryRouteSlug(country)" class="block">
+              <app-card [title]="country.name" [subtitle]="countrySubtitle(country)"
+                [imageSrc]="country.foto || '/assets/default-cover.jpg'" [imageAlt]="country.name" badge="Country"
+                [icon]="country.flag || undefined" tone="emerald" variant="default">
+              </app-card>
+            </a>
             }
           </div>
 
           <!-- MOBILE/TABLET-->
           <div class="lg:hidden grid gap-5 grid-cols-2">
-            @for (country of countries; let i = $index; track country.name + '-' + i) {
+            @for (country of countries(); let i = $index; track country.name + '-' + i) {
 
-            <app-card [routerLink]="['/cities', countryRouteSlug(country)]" [title]="country.name"
-              [subtitle]="countrySubtitle(country)" [imageSrc]="country.foto || '/assets/default-cover.jpg'"
-              [imageAlt]="country.name" badge="Country" [icon]="country.flag || undefined" tone="emerald"
-              variant="default">
-            </app-card>
+            <a [tgLink]="'/cities/' + countryRouteSlug(country)" class="block">
+              <app-card [title]="country.name" [subtitle]="countrySubtitle(country)"
+                [imageSrc]="country.foto || '/assets/default-cover.jpg'" [imageAlt]="country.name" badge="Country"
+                [icon]="country.flag || undefined" tone="emerald" variant="default">
+              </app-card>
+            </a>
+
             @if (((i + 1) % 10) === 0) {
             <app-ad-banner variant="inline" class="block col-span-2"></app-ad-banner>
             }
@@ -49,20 +52,20 @@
         </div>
 
         <!-- RIGHT STICKY AD (10–15%) desktop only -->
-    <aside class="s900:col-span-3 self-stretch">
-      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
-        <app-ad-banner variant="sidebar"></app-ad-banner>
-      </div>
-      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
-        <app-ad-banner variant="sidebar"></app-ad-banner>
-      </div>
-      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
-        <app-ad-banner variant="sidebar"></app-ad-banner>
-      </div>
-      <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
-        <app-ad-banner variant="sidebar"></app-ad-banner>
-      </div>
-    </aside>
+        <aside class="s900:col-span-3 self-stretch">
+          <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+            <app-ad-banner variant="sidebar"></app-ad-banner>
+          </div>
+          <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+            <app-ad-banner variant="sidebar"></app-ad-banner>
+          </div>
+          <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+            <app-ad-banner variant="sidebar"></app-ad-banner>
+          </div>
+          <div class="w-full p-2 min-w-[220px] max-w-[340px] ml-auto">
+            <app-ad-banner variant="sidebar"></app-ad-banner>
+          </div>
+        </aside>
 
       </div>
     </div>

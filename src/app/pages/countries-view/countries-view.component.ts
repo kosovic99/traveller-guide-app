@@ -1,5 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, finalize, of } from 'rxjs';
 import { NgxSpinnerComponent, NgxSpinnerService } from 'ngx-spinner';
 import { Meta, Title } from '@angular/platform-browser';
@@ -10,19 +9,28 @@ import { Country } from '../../models/domains';
 import { CardComponent } from '../../components/card/card.component';
 import { AdBannerComponent } from '../../components/ad-banner/ad-banner.component';
 import { environment } from '../../../environment/environment';
+import { TgLinkDirective } from '../../seo/tg-link.directive';
+import { logApiError } from '../../api/api-error';
 
 @Component({
   selector: 'app-countries-view',
   standalone: true,
   templateUrl: './countries-view.component.html',
   styleUrls: ['./countries-view.component.css'],
-  imports: [RouterLink, NgxSpinnerComponent, CardComponent, AdBannerComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ NgxSpinnerComponent, CardComponent, AdBannerComponent, TgLinkDirective],
 })
 export class CountriesViewComponent implements OnInit {
-  countries: Country[] = [];
-  allCountries: Country[] = [];
-  searchedText = '';
-  loading = true;
+  readonly countries = computed(() => {
+    const query = this.searchedText().trim().toLowerCase();
+    const countries = this.allCountries();
+    if (!query) return countries;
+
+    return countries.filter((country) => country.name?.toLowerCase().includes(query));
+  });
+  readonly allCountries = signal<Country[]>([]);
+  readonly searchedText = signal('');
+  readonly loading = signal(true);
 
   private readonly spinner = inject(NgxSpinnerService);
   private readonly service = inject(ComponentsService);
@@ -33,20 +41,19 @@ export class CountriesViewComponent implements OnInit {
 
   ngOnInit(): void {
     this.spinner.show();
-    this.loading = true;
+    this.loading.set(true);
 
     this.service.getCountriesList().pipe(
       catchError((err) => {
-        console.error('getCountriesList failed', err);
+        logApiError('countries.list', err);
         return of([] as Country[]);
       }),
       finalize(() => {
-        this.loading = false;
+        this.loading.set(false);
         this.spinner.hide();
       })
     ).subscribe((res) => {
-      this.countries = res;
-      this.allCountries = res;
+      this.allCountries.set(res);
       this.service.behaviorCountries$.next(res);
 
       this.applySeo(res?.length ?? 0);
@@ -87,10 +94,7 @@ export class CountriesViewComponent implements OnInit {
   }
 
   onSearchTextEntered(value: string): void {
-    this.searchedText = value.toLowerCase();
-    this.countries = this.allCountries.filter((country) =>
-      country.name?.toLowerCase().includes(this.searchedText)
-    );
+    this.searchedText.set(value.toLowerCase());
   }
 
   countryRouteSlug(c: Country): string {
@@ -98,8 +102,8 @@ export class CountriesViewComponent implements OnInit {
   }
 
   countrySubtitle(c: Country): string {
-    const cities = c.city_count ?? 0;
-    const attrs = c.attraction_count ?? 0;
+    const cities = c.cityCount ?? c.city_count ?? 0;
+    const attrs = c.attractionCount ?? c.attraction_count ?? 0;
     return `${cities} cities · ${attrs} attractions`;
   }
 

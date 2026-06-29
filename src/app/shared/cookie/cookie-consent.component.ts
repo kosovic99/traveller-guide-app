@@ -1,9 +1,10 @@
-import { Component, signal, afterNextRender } from '@angular/core';
+import { Component, signal, afterNextRender, ChangeDetectionStrategy } from '@angular/core';
 import { CookieConsentService } from '../../services/cookies-and-ads/cookie-consent.service';
 
 @Component({
   selector: 'app-cookie-consent',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './cookie-consent.component.html',
 })
 export class CookieConsentComponent {
@@ -50,5 +51,17 @@ export class CookieConsentComponent {
     this.consent.savePrefs(this.analytics(), this.marketing());
     this.showBanner.set(false);
     this.isOpen.set(false);
+  }
+
+  onAnalyticsChange(ev: Event): void {
+    this.analytics.set(this.checkedFromEvent(ev));
+  }
+
+  onMarketingChange(ev: Event): void {
+    this.marketing.set(this.checkedFromEvent(ev));
+  }
+
+  private checkedFromEvent(ev: Event): boolean {
+    return (ev.target as HTMLInputElement | null)?.checked ?? false;
   }
 }

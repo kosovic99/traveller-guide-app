@@ -1,19 +1,17 @@
 import { Injectable, inject } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ADS_FLAG } from '../../config/adsense-flag'; // ✅ prilagodi putanju ako ti je drugačija
+import { TRACKING_CONFIG } from '../../config/tracking.config';
 
 @Injectable({ providedIn: 'root' })
 export class AdsenseService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
-
-  //  master flag (adsense on/off)
-  private readonly flags = inject(ADS_FLAG);
+  private readonly config = inject(TRACKING_CONFIG);
 
   /** Push one ad request. Safe even if script is still loading. */
   pushAd(): void {
-    if (!this.isBrowser || !this.flags.adsense) return;
+    if (!this.isBrowser || !this.config.adsense.enabled) return;
 
     try {
       const w = window as any;
@@ -26,7 +24,7 @@ export class AdsenseService {
 
   /**  SPA helper: push only slots that are actually measurable (not 0x0). */
   pushAllPending(): void {
-    if (!this.isBrowser || !this.flags.adsense) return;
+    if (!this.isBrowser || !this.config.adsense.enabled) return;
 
     const pending = Array.from(
       document.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-adsbygoogle-status])')
@@ -55,7 +53,7 @@ export class AdsenseService {
 
   /** Useful for debugging */
   isLoaded(): boolean {
-    if (!this.isBrowser || !this.flags.adsense) return false;
+    if (!this.isBrowser || !this.config.adsense.enabled) return false;
     const w = window as any;
     return !!w.adsbygoogle && typeof w.adsbygoogle.push === 'function';
   }

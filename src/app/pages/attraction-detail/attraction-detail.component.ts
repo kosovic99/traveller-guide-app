@@ -1,7 +1,7 @@
 import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT, CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, DestroyRef, Inject, OnInit, PLATFORM_ID, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, DestroyRef, Inject, OnInit, PLATFORM_ID, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { Observable, combineLatest, of } from 'rxjs';
 import {
@@ -25,12 +25,15 @@ import { environment } from '../../../environment/environment';
 import { applyBasicSeo } from '../../seo/seo-apply';
 import { buildSeoPath, buildSeoUrl } from '../../seo/seo-path';
 import { getSeoEntry } from '../../seo/seo-registry';
+import { TgLinkDirective } from "../../seo/tg-link.directive";
+import { logApiError } from '../../api/api-error';
 
 @Component({
   selector: 'app-attraction-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, AdBannerComponent],
+  imports: [CommonModule, AdBannerComponent, TgLinkDirective],
   templateUrl: './attraction-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./attraction-detail.component.css'],
 })
 export class AttractionDetailComponent implements OnInit {
@@ -85,7 +88,7 @@ export class AttractionDetailComponent implements OnInit {
             return city ?? null;
           }),
           catchError((err) => {
-            console.error('getAttractionsByCitySlug failed', err);
+            logApiError('attraction-detail.city-attractions', err);
             return of(null);
           }),
           finalize(() => {

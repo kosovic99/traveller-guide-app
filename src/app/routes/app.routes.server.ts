@@ -1,7 +1,6 @@
 import { PrerenderFallback, RenderMode, ServerRoute } from '@angular/ssr';
-import { environment } from '../../environment/environment';
-
-const API = environment.siteUrl + '/v1/api/prerender/routes';
+import { fetchApiJson } from '../api/api-fetch';
+import type { ApiPrerenderRoutesDto } from '../api/traveller-guide-api.types';
 
 type PrerenderPayload = {
   countries: Array<{ countrySlug: string }>;
@@ -15,19 +14,39 @@ let cachedPayload: PrerenderPayload | null = null;
 async function getPrerenderPayload(): Promise<PrerenderPayload> {
   if (cachedPayload) return cachedPayload;
 
-  const res = await fetch(API, {
+  const data = await fetchApiJson<ApiPrerenderRoutesDto>('/prerender/routes', {
     headers: {
-      accept: 'application/json',
       'user-agent': 'TravellerGuidePrerender/1.0',
     },
   });
 
-  if (!res.ok) {
-    throw new Error(`Prerender API failed: ${res.status} ${res.statusText}`);
-  }
+  const payload: PrerenderPayload = {
+    countries: (data.countries ?? []).filter(hasCountrySlug),
+    cities: (data.cities ?? []).filter(hasCitySlug),
+    attractions: (data.attractions ?? []).filter(hasAttractionRoute),
+    categories: (data.categories ?? []).filter(hasCategorySlug),
+  };
 
-  cachedPayload = (await res.json()) as PrerenderPayload;
-  return cachedPayload;
+  cachedPayload = payload;
+  return payload;
+}
+
+function hasCountrySlug(route: { countrySlug?: string }): route is { countrySlug: string } {
+  return !!route.countrySlug;
+}
+
+function hasCitySlug(route: { citySlug?: string }): route is { citySlug: string } {
+  return !!route.citySlug;
+}
+
+function hasAttractionRoute(
+  route: { citySlug?: string; attractionSlug?: string }
+): route is { citySlug: string; attractionSlug: string } {
+  return !!route.citySlug && !!route.attractionSlug;
+}
+
+function hasCategorySlug(route: { categorySlug?: string }): route is { categorySlug: string } {
+  return !!route.categorySlug;
 }
 
 export const serverRoutes: ServerRoute[] = [

@@ -1,19 +1,20 @@
 <section class="w-full">
   <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
-    <div class="rounded-xl bg-white ring-1 ring-slate-900/5
-                p-4 sm:p-6">
+    <div class="rounded-xl bg-white ring-1 ring-slate-900/5 p-4 sm:p-6">
 
       <div class="text-center">
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Explore by category</h2>
-        <h3 class="mt-1 font-semibold sm:text-sm text-slate-900"> Choose your travel style — solo, couple, or family </h3>
+        <h3 class="mt-1 font-semibold sm:text-sm text-slate-900">
+          Choose your travel style — solo, couple, or family
+        </h3>
       </div>
 
       <div class="mt-2">
         <div class="sm:hidden -mx-4 px-4 overflow-x-auto">
           <div class="flex gap-2 w-max pr-4 mt-2 mb-2">
             @for (b of blocks; track trackBlock($index, b)) {
-            <button type="button" class="focus:outline-none" [attr.aria-pressed]="activeKey === b.key"
-              [ngClass]="pillClass(b.tone, activeKey === b.key)" (click)="selectKey(b.key)">
+            <button type="button" class="focus:outline-none" [attr.aria-pressed]="activeKey() === b.key"
+              [ngClass]="pillClass(b.tone, activeKey() === b.key)" (click)="selectKey(b.key)">
               {{ b.title }}
             </button>
             }
@@ -22,15 +23,15 @@
 
         <div class="hidden sm:flex flex-wrap justify-center gap-2">
           @for (b of blocks; track trackBlock($index, b)) {
-          <button type="button" class="focus:outline-none" [attr.aria-pressed]="activeKey === b.key"
-            [ngClass]="pillClass(b.tone, activeKey === b.key)" (click)="selectKey(b.key)">
+          <button type="button" class="focus:outline-none" [attr.aria-pressed]="activeKey() === b.key"
+            [ngClass]="pillClass(b.tone, activeKey() === b.key)" (click)="selectKey(b.key)">
             {{ b.title }}
           </button>
           }
         </div>
       </div>
 
-      @if (activeBlock; as block) {
+      @if (activeBlock(); as block) {
 
       <div class="mt-6 text-center">
         <div class="text-base sm:text-lg font-bold text-slate-900">{{ block.title }}</div>
@@ -40,21 +41,17 @@
       </div>
 
       <div class="mt-5 mx-auto w-full lg:w-[60%]">
-        <div class="grid gap-3 sm:gap-4
-                      grid-cols-2
-                      sm:grid-cols-3
-                      md:grid-cols-4
-                      lg:grid-cols-5
-                      xl:grid-cols-6">
+        <div class="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
 
           @for (it of pageItems; track trackItem($index, it)) {
-          <button type="button" class="w-full h-full p-0 text-left" (click)="pickItem(it)">
+          <a [tgLink]="cityRoute(it)" class="block w-full h-full p-0 text-left">
             <app-card variant="miniSquare" [title]="it.title" [subtitle]="it.subtitle" [imageSrc]="it.imageSrc"
               [kicker]="block.title" [badge]="'City'" [tone]="cardTone(block.tone)" [flag]="it.countryFlag"
               [metaRight]="it.attractionCount ? (it.attractionCount + ' attractions') : null">
             </app-card>
-          </button>
+          </a>
           }
+
         </div>
 
         @if (loading) {
@@ -62,11 +59,10 @@
         }
 
         <div class="mt-4 flex flex-col items-center gap-2">
-          <button type="button" class="rounded-full px-4 py-1.5 text-xs font-semibold
-                           ring-1 ring-slate-200 bg-white text-slate-900 hover:bg-slate-50"
-            (click)="moreCitiesForCategory()">
+          <a [tgLink]="categoryRoute(activeKey())"
+            class="rounded-full px-4 py-1.5 text-xs font-semibold ring-1 ring-slate-200 bg-white text-slate-900 hover:bg-slate-50">
             More cities for this category
-          </button>
+          </a>
         </div>
       </div>
       }

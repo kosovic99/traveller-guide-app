@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TgLinkDirective } from '../../../seo/tg-link.directive';
 
 @Component({
   standalone: true,
   selector: 'app-privacy-cookies-page',
-  imports: [RouterLink],
+  imports: [TgLinkDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
 <main class="bg-white">
   <div class="mx-auto w-full max-w-[1000px] px-4 py-10 sm:px-6 lg:px-8">
@@ -45,7 +46,7 @@ import { RouterLink } from '@angular/router';
       </p>
       <p>
         You can manage or withdraw consent at any time via
-        <a routerLink="/cookie-settings" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Cookie settings</a>.
+        <a [tgLink]="'/cookie-settings'" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Cookie settings</a>.
       </p>
 
       <p class="pt-2 font-semibold text-gray-900">4) Hosting</p>
@@ -58,7 +59,7 @@ import { RouterLink } from '@angular/router';
         Cookies are small text files stored on your device. Similar technologies can include local storage or comparable identifiers.
         In Austria/EU, optional cookies (e.g., analytics/advertising) generally require consent, while strictly necessary storage can be used
         to provide the service (for example, to remember your cookie choice). You can manage preferences at any time in
-        <a routerLink="/cookie-settings" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Cookie settings</a>.
+        <a [tgLink]="'/cookie-settings'" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Cookie settings</a>.
       </p>
 
       <p class="pt-2 font-semibold text-gray-900">6) Our cookie categories</p>
@@ -126,7 +127,7 @@ import { RouterLink } from '@angular/router';
 
       <p class="pt-2">
         For operator and image licensing disclosures, see:
-        <a routerLink="/legal-notice" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Legal Notice</a>.
+        <a [tgLink]="'/legal-notice'" class="underline underline-offset-2 decoration-gray-300 hover:decoration-gray-900">Legal Notice</a>.
       </p>
     </div>
   </div>

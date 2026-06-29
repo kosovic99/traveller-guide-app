@@ -1,12 +1,13 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { afterNextRender } from '@angular/core';
 import { CookieConsentService } from '../../../services/cookies-and-ads/cookie-consent.service';
+import { TgLinkDirective } from '../../../seo/tg-link.directive';
 
 @Component({
   selector: 'app-cookie-settings-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [TgLinkDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <main class="bg-white relative">
       <!-- ✅ TOAST -->
@@ -132,9 +133,9 @@ import { CookieConsentService } from '../../../services/cookies-and-ads/cookie-c
 
             <p class="mt-3 text-xs text-gray-500">
               Read more in our
-              <a routerLink="/privacy" class="underline underline-offset-2 hover:text-gray-900">Privacy &amp; Cookies</a>
+              <a [tgLink]="'/privacy'" class="underline underline-offset-2 hover:text-gray-900">Privacy &amp; Cookies</a>
               and
-              <a routerLink="/legal-notice" class="underline underline-offset-2 hover:text-gray-900">Legal Notice</a>.
+              <a [tgLink]="'/legal-notice'" class="underline underline-offset-2 hover:text-gray-900">Legal Notice</a>.
             </p>
           </div>
         </section>
@@ -146,9 +147,9 @@ export class CookieSettingsPageComponent {
   analytics = signal(false);
   marketing = signal(false);
 
-  // ✅ toast state
   savedToast = signal(false);
   private toastTimer?: number;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(private consent: CookieConsentService) {
     afterNextRender(() => {
@@ -157,6 +158,10 @@ export class CookieSettingsPageComponent {
         this.analytics.set(existing.analytics);
         this.marketing.set(existing.marketing);
       }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.toastTimer) window.clearTimeout(this.toastTimer);
     });
   }
 
@@ -167,32 +172,34 @@ export class CookieSettingsPageComponent {
     this.toastTimer = window.setTimeout(() => this.savedToast.set(false), 2000);
   }
 
-  onAnalyticsChange(ev: Event) {
-    const checked = (ev.target as HTMLInputElement).checked;
-    this.analytics.set(checked);
+  onAnalyticsChange(ev: Event): void {
+    this.analytics.set(this.checkedFromEvent(ev));
   }
 
-  onMarketingChange(ev: Event) {
-    const checked = (ev.target as HTMLInputElement).checked;
-    this.marketing.set(checked);
+  onMarketingChange(ev: Event): void {
+    this.marketing.set(this.checkedFromEvent(ev));
   }
 
-  rejectNonEssential() {
+  rejectNonEssential(): void {
     this.analytics.set(false);
     this.marketing.set(false);
     this.consent.rejectNonEssential();
-    this.showSavedToast(); // optional: feedback i ovdje
+    this.showSavedToast();
   }
 
-  acceptAll() {
+  acceptAll(): void {
     this.analytics.set(true);
     this.marketing.set(true);
     this.consent.acceptAll();
-    this.showSavedToast(); // optional: feedback i ovdje
+    this.showSavedToast();
   }
 
-  save() {
+  save(): void {
     this.consent.savePrefs(this.analytics(), this.marketing());
-    this.showSavedToast(); // ✅ feedback na Save
+    this.showSavedToast();
+  }
+
+  private checkedFromEvent(ev: Event): boolean {
+    return (ev.target as HTMLInputElement | null)?.checked ?? false;
   }
 }
